@@ -10,22 +10,33 @@
     "train_vs_test": 0,
     "validation_vs_test": 0
   },
+  "near_duplicate_threshold": 0.022,
+  "near_duplicate_pairs_across_partitions": {
+    "train_vs_validation": 0,
+    "train_vs_test": 0,
+    "validation_vs_test": 0
+  },
+  "closest_same_class_distance_across_partitions": {
+    "train_vs_validation": 0.022002,
+    "train_vs_test": 0.022027,
+    "validation_vs_test": 0.022105
+  },
   "missing_timestamp_samples_original": 35094,
   "missing_timestamp_samples_retained": 34896,
   "retained_timestamp_status": {
     "train": {
-      "known": 17321,
-      "unknown": 21169
+      "known": 14898,
+      "unknown": 24040
     },
     "validation": {
-      "known": 5858,
-      "unknown": 6854
+      "known": 7076,
+      "unknown": 5299
     },
     "test": {
-      "known": 5644,
-      "unknown": 6873
+      "known": 6849,
+      "unknown": 5557
     }
   },
-  "limitation": "Zero overlap refers to exact vectors and known SAME-CLASS filename timestamps within the chosen gap. Unknown timestamp, near-vector, signer and session overlap is not ruled out.",
-  "fingerprint": "0215bf14cf7bb020c9a10b7dd8974bf41b2a09ef8ae0a40cab8e29cc3d94d6da"
+  "limitation": "Zero overlap refers to exact vectors, known SAME-CLASS filename timestamps within the chosen gap, and same-class vectors closer than near_dup. Signer and session identity overlap is not ruled out.",
+  "fingerprint": "00daf11989dd5d767b1d32f4ae80341f2cb3c622b607587a485a3fa93cfe4237"
 }

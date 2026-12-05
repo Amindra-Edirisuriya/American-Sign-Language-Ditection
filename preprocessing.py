@@ -6,17 +6,17 @@ from pathlib import Path
 import numpy as np
 from sklearn.model_selection import StratifiedGroupKFold
 from asl_data import load_dataset
-from grouping import make_groups
+from grouping import make_groups,NEAR_DUP
 from common import ROOT,PARTITIONS,fingerprint,write_json,table
 from audit import audit_arrays
 
 
-def prepare(data=ROOT/'data/landmarks.npz',output=ROOT/'prepared',gap_ms=1000):
+def prepare(data=ROOT/'data/landmarks.npz',output=ROOT/'prepared',gap_ms=1000,near_dup=NEAR_DUP):
     X,y,ids,t=load_dataset(data);output=Path(output);output.mkdir(parents=True,exist_ok=True)
-    groups,keep,reason,rep,stats=make_groups(X,y,t,gap_ms)
-    config=dict(protocol='randomized_group_holdout_v1',gap_ms=gap_ms,outer_seed=42,inner_seed=43,
+    groups,keep,reason,rep,stats=make_groups(X,y,t,gap_ms,near_dup)
+    config=dict(protocol='randomized_group_holdout_v2',gap_ms=gap_ms,near_dup=near_dup,outer_seed=42,inner_seed=43,
         outer_folds=5,inner_folds=4,test_fold=0,validation_fold=0,
-        group_rule='Connected components of exact-vector matches and same-class adjacent timestamp links <= gap_ms, computed on ALL original rows.',
+        group_rule='Connected components of exact-vector matches, same-class adjacent timestamp links <= gap_ms, and same-class near-duplicate links (raw Euclidean distance < near_dup), computed on ALL original rows.',
         deduplication='Keep first sample in stable class/filename order for each single-label exact vector; exclude all rows of conflicting-label exact vectors.',
         assignment='First fold of shuffled StratifiedGroupKFold(5,42) is test. First fold of shuffled StratifiedGroupKFold(4,43) on remaining groups is validation. No score-dependent search.')
     classes=np.unique(y[keep])
@@ -35,7 +35,7 @@ def prepare(data=ROOT/'data/landmarks.npz',output=ROOT/'prepared',gap_ms=1000):
     parts=dict(zip(PARTITIONS,(train,val,test)))
     if any(set(y[idx])!=set(classes) for idx in parts.values()):
         raise ValueError('Fixed split does not cover every class in every partition. No alternative seed is silently selected.')
-    audit=audit_arrays(X,y,t,groups,keep,train,val,test,gap_ms)
+    audit=audit_arrays(X,y,t,groups,keep,train,val,test,gap_ms,near_dup)
     digest=fingerprint(X,y,ids,t,groups,train,val,test,config)
     audit['fingerprint']=digest
     assignment=np.full(len(y),'excluded',dtype='U16');group_owner={}

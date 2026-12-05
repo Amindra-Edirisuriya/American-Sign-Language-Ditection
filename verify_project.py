@@ -17,7 +17,7 @@ def verify(raw=None):
         original=load_dataset(raw)
         for a,b in zip(original,(X,y,ids,t)):np.testing.assert_array_equal(a,b)
         checks.append('Every input vector, label, ID and timestamp matches original source')
-    audit=audit_arrays(X,y,t,g,k,tr,va,te,meta['config']['gap_ms'])
+    audit=audit_arrays(X,y,t,g,k,tr,va,te,meta['config']['gap_ms'],meta['config'].get('near_dup',0.0))
     checks.append('Independent overlap audit passed for all three partition pairs')
     for name in MODEL_NAMES:
         directory=ROOT/'results'/name

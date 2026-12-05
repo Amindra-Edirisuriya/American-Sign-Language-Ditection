@@ -1,18 +1,19 @@
 {
   "config": {
-    "protocol": "randomized_group_holdout_v1",
+    "protocol": "randomized_group_holdout_v2",
     "gap_ms": 1000,
+    "near_dup": 0.022,
     "outer_seed": 42,
     "inner_seed": 43,
     "outer_folds": 5,
     "inner_folds": 4,
     "test_fold": 0,
     "validation_fold": 0,
-    "group_rule": "Connected components of exact-vector matches and same-class adjacent timestamp links <= gap_ms, computed on ALL original rows.",
+    "group_rule": "Connected components of exact-vector matches, same-class adjacent timestamp links <= gap_ms, and same-class near-duplicate links (raw Euclidean distance < near_dup), computed on ALL original rows.",
     "deduplication": "Keep first sample in stable class/filename order for each single-label exact vector; exclude all rows of conflicting-label exact vectors.",
     "assignment": "First fold of shuffled StratifiedGroupKFold(5,42) is test. First fold of shuffled StratifiedGroupKFold(4,43) on remaining groups is validation. No score-dependent search."
   },
-  "fingerprint": "0215bf14cf7bb020c9a10b7dd8974bf41b2a09ef8ae0a40cab8e29cc3d94d6da",
+  "fingerprint": "00daf11989dd5d767b1d32f4ae80341f2cb3c622b607587a485a3fa93cfe4237",
   "features": 63,
   "classes": [
     "A",
@@ -51,17 +52,18 @@
     "conflicting_label_rows_removed": 0,
     "unique_numeric_vectors": 63719,
     "same_class_temporal_edges": 29224,
-    "retained_groups": 34495
+    "same_class_near_duplicate_edges": 1583304,
+    "retained_groups": 5141
   },
   "counts": {
-    "train": 38490,
-    "validation": 12712,
-    "test": 12517
+    "train": 38938,
+    "validation": 12375,
+    "test": 12406
   },
   "actual_percentages": {
-    "train": 60.40584441061536,
-    "validation": 19.950093378741034,
-    "test": 19.644062210643607
+    "train": 61.10893140193663,
+    "validation": 19.421208744644453,
+    "test": 19.469859853418917
   },
   "target_percentages": {
     "train": 60,

@@ -16,7 +16,7 @@ from audit import audit_arrays
 
 def run_model(name,estimator,prepared=ROOT/'prepared',output=ROOT/'results'):
     X,y,ids,t,g,k,tr,va,te,meta=load_prepared(prepared)
-    audit_arrays(X,y,t,g,k,tr,va,te,meta['config']['gap_ms'])
+    audit_arrays(X,y,t,g,k,tr,va,te,meta['config']['gap_ms'],meta['config'].get('near_dup',0.0))
     output=Path(output)/name;output.mkdir(parents=True,exist_ok=True)
     pipeline=make_pipeline(StandardScaler(),estimator)
     scores={};predictions={};tick=time.perf_counter()
