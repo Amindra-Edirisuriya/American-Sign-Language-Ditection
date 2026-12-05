@@ -11,6 +11,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score,classification_report,confusion_matrix
 from threadpoolctl import threadpool_limits
 from common import ROOT,PARTITIONS,load_prepared,table,write_json
+from features import HandNormalizer
 from audit import audit_arrays
 
 
@@ -18,7 +19,7 @@ def run_model(name,estimator,prepared=ROOT/'prepared',output=ROOT/'results'):
     X,y,ids,t,g,k,tr,va,te,meta=load_prepared(prepared)
     audit_arrays(X,y,t,g,k,tr,va,te,meta['config']['gap_ms'],meta['config'].get('near_dup',0.0))
     output=Path(output)/name;output.mkdir(parents=True,exist_ok=True)
-    pipeline=make_pipeline(StandardScaler(),estimator)
+    pipeline=make_pipeline(HandNormalizer(),StandardScaler(),estimator)
     scores={};predictions={};tick=time.perf_counter()
     with threadpool_limits(limits=2):
         pipeline.fit(X[tr],y[tr]);fit_seconds=time.perf_counter()-tick
