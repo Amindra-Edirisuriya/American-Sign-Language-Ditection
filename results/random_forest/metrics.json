@@ -7,19 +7,19 @@
       "samples": 38490,
       "accuracy_pct": 100.0,
       "errors": 0,
-      "predict_seconds": 0.23965521399998124
+      "predict_seconds": 0.46632829995360225
     },
     "validation": {
       "samples": 12712,
       "accuracy_pct": 74.11107614852108,
       "errors": 3291,
-      "predict_seconds": 0.08098048600004404
+      "predict_seconds": 0.12608100002398714
     },
     "test": {
       "samples": 12517,
       "accuracy_pct": 68.06742829751538,
       "errors": 3997,
-      "predict_seconds": 0.07093686600001092
+      "predict_seconds": 0.12598059995798394
     }
   },
   "train_test_gap_pp": 31.932571702484623,
@@ -27,7 +27,7 @@
   "weighted_f1": 0.6120943636477015,
   "mean_group_accuracy_pct": 99.85048294111695,
   "test_groups": 6613,
-  "fit_seconds": 15.767489202000036,
+  "fit_seconds": 12.616029799974058,
   "estimator_params": {
     "bootstrap": true,
     "ccp_alpha": 0.0,
@@ -64,11 +64,11 @@
     }
   ],
   "versions": {
-    "numpy": "2.3.5",
-    "scipy": "1.17.0",
-    "scikit-learn": "1.8.0",
-    "joblib": "1.5.3",
-    "threadpoolctl": "3.6.0"
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.7.0"
   },
-  "python": "3.12.14"
+  "python": "3.12.5"
 }
