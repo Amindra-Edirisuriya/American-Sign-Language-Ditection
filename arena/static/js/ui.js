@@ -1,6 +1,6 @@
 // Shared page pieces: top bar (with Sign chart button), camera stage, hold ring, top-3 bars.
 import { CAMERA_HELP, h, scoreFraction } from './common.js';
-import { HandCamera } from './camera.js';
+import { HandCamera, preloadLandmarker } from './camera.js';
 import { openChart } from './chart.js';
 
 const PAGES = [['index.html', 'Home'], ['learn.html', 'Learn'], ['play.html', 'Play'], ['talk.html', 'Talk'],
@@ -75,18 +75,28 @@ export function setupStage(stage, { onFrame, fps = 12, autostart = false } = {})
     h('p', {}, 'Your video stays on this device. Only 21 hand points (63 numbers) are sent to the game server.'),
     startBtn, help));
   stage.append(video, canvas, h('div', { class: 'badge-pos' }, badge), h('div', { class: 'ring-slot' }, ring.el), overlay);
+  let tracking = false;
   const camera = new HandCamera({
     video, canvas, fps, onFrame,
-    onHand: has => { badge.textContent = has ? '✋ Hand found' : 'Show your hand'; },
+    onHand: has => { if (tracking) badge.textContent = has ? '✋ Hand found' : 'Show your hand'; },
+    onTracker: status => {
+      if (status === 'ready') { tracking = true; badge.textContent = 'Show your hand'; return; }
+      camera.stop();
+      overlay.classList.remove('hidden');
+      help.innerHTML = `<div class="notice bad" style="color:var(--ink)"><b>Hand tracker problem:</b> ${CAMERA_HELP[status.code] || CAMERA_HELP.mediapipe}</div>`;
+      startBtn.disabled = false;
+      startBtn.textContent = '📷 Try again';
+    },
   });
+  preloadLandmarker();                        // start the ~17 MB download right away
   async function start() {
     startBtn.disabled = true;
-    startBtn.textContent = 'Starting… (first time loads the hand tracker)';
+    startBtn.textContent = 'Starting camera…';
     help.innerHTML = '';
     try {
       await camera.start();
       overlay.classList.add('hidden');
-      badge.textContent = 'Show your hand';
+      if (!tracking) badge.textContent = '⏳ Loading hand tracker… (first time can take a minute)';
     } catch (e) {
       const code = e.code || 'unknown';
       help.innerHTML = `<div class="notice bad" style="color:var(--ink)"><b>Camera problem:</b> ${CAMERA_HELP[code] || CAMERA_HELP.unknown}</div>`;
@@ -96,5 +106,5 @@ export function setupStage(stage, { onFrame, fps = 12, autostart = false } = {})
   }
   startBtn.addEventListener('click', start);
   if (autostart) start();
-  return { camera, ring, badge, start };
+  return { camera, ring, badge, start, isTracking: () => tracking };
 }

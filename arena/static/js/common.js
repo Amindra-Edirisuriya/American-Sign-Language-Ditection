@@ -22,6 +22,12 @@ export function h(tag, attrs = {}, ...children) {
   return node;
 }
 
+/** el.replaceChildren without inserting "null"/"false" for skipped children. */
+export function fill(el, ...children) {
+  el.replaceChildren(...children.flat().filter(c => c !== null && c !== undefined && c !== false));
+  return el;
+}
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 
 export function refUrl(label) { return `/refs/${encodeURIComponent(label)}.png`; }

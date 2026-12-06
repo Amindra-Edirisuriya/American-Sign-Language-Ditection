@@ -33,10 +33,13 @@ async function loadLandmarker() {
   return landmarkerPromise;
 }
 
+/** Start downloading the hand tracker (~17 MB the first time, then cached) without waiting. */
+export function preloadLandmarker() { loadLandmarker().catch(() => {}); }
+
 export class HandCamera {
   /** onFrame(lm) receives 63 floats (mirrored like live_predict.py) or null; at most `fps` times per second. */
-  constructor({ video, canvas, onFrame, onHand, fps = 12 }) {
-    Object.assign(this, { video, canvas, onFrame, onHand, fps });
+  constructor({ video, canvas, onFrame, onHand, onTracker, fps = 12 }) {
+    Object.assign(this, { video, canvas, onFrame, onHand, onTracker, fps });
     this.ctx = canvas.getContext('2d');
     this.running = false;
     this.lastVideoTime = -1;
@@ -45,6 +48,8 @@ export class HandCamera {
     this.hand = null;
   }
 
+  /** Resolves as soon as the video plays; the hand tracker keeps loading in the background
+   *  and onTracker('ready' | CameraError) reports when tracking can start. */
   async start() {
     if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       throw new CameraError('insecure');
@@ -63,9 +68,12 @@ export class HandCamera {
     this.video.muted = true;
     this.video.playsInline = true;
     await this.video.play();
-    this.landmarker = await landmarkerTask;
     this.running = true;
-    this.loop();
+    landmarkerTask.then(lm => {
+      this.landmarker = lm;
+      if (this.onTracker) this.onTracker('ready');
+      this.loop();
+    }, err => { if (this.onTracker) this.onTracker(err instanceof CameraError ? err : new CameraError('mediapipe', String(err))); });
   }
 
   stop() {
@@ -75,7 +83,7 @@ export class HandCamera {
   }
 
   loop() {
-    if (!this.running) return;
+    if (!this.running || !this.landmarker) return;
     requestAnimationFrame(() => this.loop());
     const v = this.video;
     if (v.readyState < 2 || v.currentTime === this.lastVideoTime) return;
