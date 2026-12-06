@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign Arena</title>
+<link rel="stylesheet" href="css/arena.css">
+</head>
+<body>
+<main>
+  <section style="margin-top:1rem">
+    <h1>Sign Arena</h1>
+    <p class="muted" style="font-size:1.2rem;max-width:44rem">Learn the ASL fingerspelling alphabet, race your friends,
+      or spell words that your computer reads aloud, all with just a webcam.</p>
+  </section>
+
+  <section class="mode-grid" aria-label="Modes">
+    <a class="mode-card learn" href="learn.html">
+      <span class="icon" aria-hidden="true">🎓</span>
+      <h2>Learn</h2>
+      <p class="muted">Pick a letter, copy the handshape and see live how close you are. Your progress is saved on this device.</p>
+      <span class="go">Start learning →</span>
+    </a>
+    <a class="mode-card play" href="play.html">
+      <span class="icon" aria-hidden="true">🏁</span>
+      <h2>Play</h2>
+      <p class="muted">Sign Race: everyone gets the same letter. Sign it first and fastest to win. 2–8 players, one room code.</p>
+      <span class="go">Create or join a room →</span>
+    </a>
+    <a class="mode-card talk" href="talk.html">
+      <span class="icon" aria-hidden="true">💬</span>
+      <h2>Talk</h2>
+      <p class="muted">Fingerspell words letter by letter, build a sentence, and let the browser speak it out loud.</p>
+      <span class="go">Start talking →</span>
+    </a>
+  </section>
+
+  <section class="card wide-card" aria-label="Sign chart">
+    <span class="icon" aria-hidden="true">📖</span>
+    <div class="body">
+      <h2 style="margin-bottom:.2rem">Sign chart</h2>
+      <p class="muted" style="margin:0">New to ASL? Every handshape in one place. You can also open it from the
+        <b>📖 Sign chart</b> button at the top of every page, even in the middle of a game.</p>
+    </div>
+    <div class="chart-strip" id="strip" aria-hidden="true"></div>
+    <a class="btn" href="chart.html" style="background:var(--chart)">Open the chart</a>
+  </section>
+
+  <div class="links-row">
+    <a class="btn secondary" href="practice.html">🎥 Practice: test camera &amp; lighting</a>
+    <a class="btn secondary" href="board.html">📺 Projector board</a>
+  </div>
+
+  <section class="card" aria-labelledby="cam-title">
+    <h2 id="cam-title">About the camera</h2>
+    <p>Sign Arena asks for your webcam. <b>Your video never leaves your device.</b> The hand tracker runs inside
+      your browser and only sends 21 hand points (63 numbers) to the game server up to 12 times per second.</p>
+    <details class="help">
+      <summary>The camera does not start?</summary>
+      <ul>
+        <li><b>Use localhost or HTTPS.</b> Browsers only allow the camera on <code>http://localhost:8000</code>
+          or an <code>https://</code> link. Other devices should use the HTTPS link the host shares.</li>
+        <li><b>Permission refused:</b> click the camera or lock icon in the address bar, set Camera to <b>Allow</b>, reload.</li>
+        <li><b>Camera busy:</b> close Teams, Zoom, other tabs or <code>live_predict.py</code>.</li>
+        <li><b>Windows:</b> Settings → Privacy &amp; security → Camera → allow desktop apps / your browser.</li>
+        <li><b>Phone:</b> Settings → your browser → Camera → Allow. Hold the phone steady, hand about 40–60 cm away.</li>
+      </ul>
+    </details>
+    <details class="help">
+      <summary>Tips for good recognition</summary>
+      <ul>
+        <li>Light your hand from the front; avoid a bright window behind you.</li>
+        <li>Keep your whole hand in view, palm toward the camera, one hand at a time.</li>
+        <li>Hold each sign still for about a second until the ring fills up.</li>
+        <li>Similar letters are hard for the model: M/N, K/N, U/X, E/B. J needs motion, so it is unreliable.</li>
+      </ul>
+    </details>
+    <p class="muted small" id="model-line"></p>
+  </section>
+</main>
+<script type="module">
+  import { mountTopbar } from './js/ui.js';
+  import { getInfo, h, refUrl } from './js/common.js';
+  mountTopbar('index.html');
+  const strip = document.getElementById('strip');
+  for (const l of ['A', 'B', 'C', 'L', 'V', 'Y']) strip.append(h('img', { src: refUrl(l), alt: '' }));
+  getInfo().then(info => {
+    document.getElementById('model-line').textContent =
+      `Server online · model: ${info.model} · ${info.letters.length} letters + ${info.control_signs.length} control signs`;
+  }).catch(() => { document.getElementById('model-line').textContent = 'Server not reachable.'; });
+</script>
+</body>
+</html>

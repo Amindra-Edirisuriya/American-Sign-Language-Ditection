@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice · Sign Arena</title>
+<link rel="stylesheet" href="css/arena.css">
+</head>
+<body>
+<main>
+  <h1>Practice</h1>
+  <p class="muted">Test your camera and lighting. Sign any letter and watch the model's top three guesses.</p>
+  <div class="layout-2">
+    <div class="stage" id="stage"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="badge" id="state">Waiting</span>
+        <span class="badge" id="conn"><span class="dot"></span> connecting</span>
+      </div>
+      <div class="big-label idle" id="label">✋</div>
+      <p class="muted small" style="text-align:center;margin-top:-.2rem" id="last">Confirmed letters appear here</p>
+      <h3>Top three</h3>
+      <div class="top3" id="top3"></div>
+      <p class="muted small" style="margin-top:1rem" id="kind-note"></p>
+      <p class="small"><span id="rate">0</span> predictions / second</p>
+    </div>
+  </div>
+</main>
+<script type="module">
+  import { mountTopbar, setupStage, top3View, STATE_TEXT } from './js/ui.js';
+  import { ArenaSocket } from './js/ws.js';
+  import { getInfo, $ } from './js/common.js';
+
+  let current = null;
+  mountTopbar('practice.html', { chartTarget: () => current });
+  const info = await getInfo();
+  const top3 = top3View($('#top3'), info);
+  $('#kind-note').textContent = info.kind === 'prob'
+    ? `Model: ${info.model}. Scores are probabilities.`
+    : `Model: ${info.model}. Scores are SVM decision values (about one point per pairwise vote), not probabilities.`;
+  const confirmed = [];
+  let count = 0;
+  setInterval(() => { $('#rate').textContent = count; count = 0; }, 1000);
+
+  const sock = new ArenaSocket({
+    onOpen: () => sock.send({ type: 'solo_start', mode: 'practice' }),
+    onStatus: s => {
+      const el = $('#conn');
+      el.className = 'badge ' + (s === 'open' ? 'good' : 'warn');
+      el.innerHTML = `<span class="dot"></span> ${s === 'open' ? 'connected' : s}`;
+    },
+    onMessage: msg => {
+      if (msg.type !== 'prediction') return;
+      count++;
+      const [text, cls] = STATE_TEXT[msg.state] || [msg.state, ''];
+      $('#state').textContent = text;
+      $('#state').className = 'badge ' + cls;
+      current = msg.stable || (msg.top3[0] && msg.top3[0].label) || null;
+      const idle = msg.state === 'NO_HAND';
+      $('#label').textContent = idle ? '✋' : (msg.stable || msg.top3[0].label);
+      $('#label').classList.toggle('idle', idle);
+      top3.update(msg.top3);
+      stage.ring.update(msg.hold, msg.state, msg.stable);
+      if (msg.confirmed) {
+        confirmed.push(msg.confirmed);
+        $('#last').textContent = 'Confirmed: ' + confirmed.slice(-12).join(' ');
+      }
+    },
+  });
+  const stage = setupStage($('#stage'), { onFrame: lm => sock.send({ type: 'frame', lm }) });
+</script>
+</body>
+</html>
