@@ -1,4 +1,4 @@
-/* Sign Arena: shared styles. System fonts only, no build step. */
+/* UnMuted: shared styles. System fonts only, no build step. */
 :root {
   --bg: #f5f6fa; --surface: #ffffff; --ink: #151827; --muted: #5d6275; --line: #e3e5ee;
   --accent: #4f46e5; --accent-soft: #eceafe; --good: #16a34a; --good-soft: #e3f7ea;

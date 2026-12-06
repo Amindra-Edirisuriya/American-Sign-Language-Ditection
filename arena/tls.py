@@ -50,7 +50,7 @@ def ensure_certificate(hosts, directory=CERT_DIR, days=365):
             pass
     directory.mkdir(parents=True, exist_ok=True)
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, 'Sign Arena (self-signed)')])
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, 'UnMuted (self-signed)')])
     cert = (x509.CertificateBuilder()
             .subject_name(name).issuer_name(name).public_key(key.public_key())
             .serial_number(x509.random_serial_number())

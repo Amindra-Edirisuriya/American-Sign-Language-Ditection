@@ -1,4 +1,4 @@
-"""Sign Arena FastAPI server: static pages plus one WebSocket (/ws) for every session.
+"""UnMuted FastAPI server: static pages plus one WebSocket (/ws) for every session.
 
 A connection is one of:
   * SOLO   (`solo_start`: practice / learn / talk) with its own Recognizer,
@@ -172,7 +172,7 @@ def create_app(service=None, clock=time.monotonic, max_fps=20, recognizer_config
             with contextlib.suppress(asyncio.CancelledError):
                 await task
 
-    app = FastAPI(title='Sign Arena', docs_url=None, redoc_url=None, lifespan=lifespan)
+    app = FastAPI(title='UnMuted', docs_url=None, redoc_url=None, lifespan=lifespan)
     cfg = recognizer_config or RecognizerConfig()
     app.state.service = service
     app.state.clock = clock
