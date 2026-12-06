@@ -1,0 +1,97 @@
+{
+  "model": "svm",
+  "protocol": "randomized_group_holdout_v2",
+  "fingerprint": "00daf11989dd5d767b1d32f4ae80341f2cb3c622b607587a485a3fa93cfe4237",
+  "tuning": {
+    "cv": "StratifiedGroupKFold(5, shuffle=True, random_state=42) on training groups",
+    "scoring": "f1_macro",
+    "settings_tried": 12,
+    "grid": {
+      "C": [
+        1,
+        10,
+        100,
+        1000
+      ],
+      "gamma": [
+        "scale",
+        0.01,
+        0.1
+      ]
+    },
+    "best_params": {
+      "C": 1000,
+      "gamma": 0.01
+    },
+    "cv_macro_f1_mean": 0.9369805665830274,
+    "cv_macro_f1_std": 0.046590352796764864,
+    "train_macro_f1_mean": 1.0,
+    "tune_seconds": 84.0464714000118
+  },
+  "scores": {
+    "train": {
+      "samples": 38938,
+      "accuracy_pct": 100.0,
+      "macro_f1": 1.0,
+      "errors": 0,
+      "predict_seconds": 5.11597189999884
+    },
+    "validation": {
+      "samples": 12375,
+      "accuracy_pct": 96.82424242424243,
+      "macro_f1": 0.9649040886743059,
+      "errors": 393,
+      "predict_seconds": 1.6321699999971315
+    },
+    "test": {
+      "samples": 12406,
+      "accuracy_pct": 99.60502982427857,
+      "macro_f1": 0.9967652298523567,
+      "errors": 49,
+      "predict_seconds": 1.6419590000296012
+    }
+  },
+  "test_opened": true,
+  "estimator_params": {
+    "C": 1000,
+    "break_ties": false,
+    "cache_size": 200,
+    "class_weight": null,
+    "coef0": 0.0,
+    "decision_function_shape": "ovr",
+    "degree": 3,
+    "gamma": 0.01,
+    "kernel": "rbf",
+    "max_iter": -1,
+    "probability": false,
+    "random_state": 42,
+    "shrinking": true,
+    "tol": 0.001,
+    "verbose": false
+  },
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.5.3",
+    "threadpoolctl": "3.6.0"
+  },
+  "python": "3.12.5",
+  "timestamp_status_scores": [
+    {
+      "group": "timestamped_sessions",
+      "samples": 6849,
+      "errors": 49,
+      "accuracy_pct": 99.28456709008614
+    },
+    {
+      "group": "no_timestamp",
+      "samples": 5557,
+      "errors": 0,
+      "accuracy_pct": 100.0
+    }
+  ],
+  "train_test_gap_pp": 0.3949701757214257,
+  "test_macro_f1": 0.9967652298523567,
+  "test_weighted_f1": 0.9960361434487639
+}

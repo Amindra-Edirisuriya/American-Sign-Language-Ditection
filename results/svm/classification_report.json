@@ -1,0 +1,183 @@
+{
+  "A": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 379.0
+  },
+  "B": {
+    "precision": 0.9904580152671756,
+    "recall": 1.0,
+    "f1-score": 0.9952061361457335,
+    "support": 519.0
+  },
+  "C": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 406.0
+  },
+  "Confirm": {
+    "precision": 0.9865591397849462,
+    "recall": 0.9993192648059904,
+    "f1-score": 0.9928982076428813,
+    "support": 1469.0
+  },
+  "D": {
+    "precision": 0.9970149253731343,
+    "recall": 1.0,
+    "f1-score": 0.9985052316890882,
+    "support": 334.0
+  },
+  "E": {
+    "precision": 1.0,
+    "recall": 0.9583333333333334,
+    "f1-score": 0.9787234042553191,
+    "support": 552.0
+  },
+  "F": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 398.0
+  },
+  "G": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 615.0
+  },
+  "H": {
+    "precision": 1.0,
+    "recall": 0.9986504723346828,
+    "f1-score": 0.9993247805536799,
+    "support": 741.0
+  },
+  "I": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 322.0
+  },
+  "J": {
+    "precision": 1.0,
+    "recall": 0.9916666666666667,
+    "f1-score": 0.99581589958159,
+    "support": 120.0
+  },
+  "K": {
+    "precision": 0.9970326409495549,
+    "recall": 0.9627507163323782,
+    "f1-score": 0.9795918367346939,
+    "support": 349.0
+  },
+  "L": {
+    "precision": 0.9986244841815681,
+    "recall": 0.9986244841815681,
+    "f1-score": 0.9986244841815681,
+    "support": 727.0
+  },
+  "M": {
+    "precision": 1.0,
+    "recall": 0.9917657822506862,
+    "f1-score": 0.9958658704639411,
+    "support": 1093.0
+  },
+  "N": {
+    "precision": 0.9654320987654321,
+    "recall": 1.0,
+    "f1-score": 0.9824120603015075,
+    "support": 391.0
+  },
+  "O": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 220.0
+  },
+  "P": {
+    "precision": 0.9936708860759493,
+    "recall": 1.0,
+    "f1-score": 0.9968253968253968,
+    "support": 314.0
+  },
+  "Q": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 154.0
+  },
+  "R": {
+    "precision": 0.9964539007092199,
+    "recall": 1.0,
+    "f1-score": 0.9982238010657194,
+    "support": 281.0
+  },
+  "S": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 875.0
+  },
+  "Space": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 148.0
+  },
+  "Speak": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 529.0
+  },
+  "T": {
+    "precision": 0.9948320413436692,
+    "recall": 1.0,
+    "f1-score": 0.9974093264248705,
+    "support": 770.0
+  },
+  "U": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 325.0
+  },
+  "V": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 147.0
+  },
+  "W": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 36.0
+  },
+  "X": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 148.0
+  },
+  "Y": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 44.0
+  },
+  "accuracy": 0.9960502982427858,
+  "macro avg": {
+    "precision": 0.9971456475875231,
+    "recall": 0.996468239996618,
+    "f1-score": 0.9967652298523567,
+    "support": 12406.0
+  },
+  "weighted avg": {
+    "precision": 0.9961140810747073,
+    "recall": 0.9960502982427858,
+    "f1-score": 0.9960361434487639,
+    "support": 12406.0
+  }
+}

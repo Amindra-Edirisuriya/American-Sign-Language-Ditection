@@ -1,0 +1,12 @@
+{
+  "opened_at": "2026-12-06T09:47:27",
+  "fingerprint": "00daf11989dd5d767b1d32f4ae80341f2cb3c622b607587a485a3fa93cfe4237",
+  "selected_by_validation": "svm",
+  "models": [
+    "random_forest",
+    "knn",
+    "decision_tree",
+    "logistic_regression",
+    "svm"
+  ]
+}

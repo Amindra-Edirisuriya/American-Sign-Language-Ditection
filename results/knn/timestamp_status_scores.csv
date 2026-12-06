@@ -1,3 +1,3 @@
 group,samples,errors,accuracy_pct
-known_timestamp,5644,4039,28.437278525868177
-unknown_timestamp,6873,233,96.60992288665794
+timestamped_sessions,6849,1202,82.4499926996642
+no_timestamp,5557,9,99.83804210905166

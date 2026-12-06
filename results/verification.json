@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "fingerprint": "00daf11989dd5d767b1d32f4ae80341f2cb3c622b607587a485a3fa93cfe4237",
+  "checks": [
+    "Overlap audit passed: exact, timestamp and near-duplicate overlap are all zero",
+    "random_forest: hand->scale->model pipeline, training-only scaler, predictions and error totals for all partitions",
+    "knn: hand->scale->model pipeline, training-only scaler, predictions and error totals for all partitions",
+    "decision_tree: hand->scale->model pipeline, training-only scaler, predictions and error totals for all partitions",
+    "logistic_regression: hand->scale->model pipeline, training-only scaler, predictions and error totals for all partitions",
+    "svm: hand->scale->model pipeline, training-only scaler, predictions and error totals for all partitions",
+    "Comparison lists all five models and selects by validation macro-F1 (svm)",
+    "Test set opened once (results/test_opened.json present)"
+  ],
+  "audit": {
+    "passed": true,
+    "retained_rows_unique": true,
+    "partition_indices_disjoint": true,
+    "exact_vectors_shared_between_partitions": 0,
+    "original_timestamp_edges_checked": 29224,
+    "original_timestamp_edges_crossing_partitions": 0,
+    "retained_timestamp_neighbour_counts": {
+      "train_vs_validation": 0,
+      "train_vs_test": 0,
+      "validation_vs_test": 0
+    },
+    "near_duplicate_threshold": 0.022,
+    "near_duplicate_pairs_across_partitions": {
+      "train_vs_validation": 0,
+      "train_vs_test": 0,
+      "validation_vs_test": 0
+    },
+    "closest_same_class_distance_across_partitions": {
+      "train_vs_validation": 0.022002,
+      "train_vs_test": 0.022027,
+      "validation_vs_test": 0.022105
+    },
+    "missing_timestamp_samples_original": 35094,
+    "missing_timestamp_samples_retained": 34896,
+    "retained_timestamp_status": {
+      "train": {
+        "known": 14898,
+        "unknown": 24040
+      },
+      "validation": {
+        "known": 7076,
+        "unknown": 5299
+      },
+      "test": {
+        "known": 6849,
+        "unknown": 5557
+      }
+    },
+    "limitation": "Zero overlap refers to exact vectors, known SAME-CLASS filename timestamps within the chosen gap, and same-class vectors closer than near_dup. Signer and session identity overlap is not ruled out."
+  }
+}

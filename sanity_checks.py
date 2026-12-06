@@ -9,13 +9,14 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 from common import ROOT,load_prepared,write_json
+from features import HandNormalizer
 
 
 def run():
     X,y,ids,t,g,k,tr,va,te,meta=load_prepared()
     dummy=DummyClassifier(strategy='most_frequent').fit(X[tr],y[tr])
     shuffled=np.random.default_rng(42).permutation(y[tr])
-    model=make_pipeline(StandardScaler(),DecisionTreeClassifier(random_state=42))
+    model=make_pipeline(HandNormalizer(),StandardScaler(),DecisionTreeClassifier(random_state=42))
     with threadpool_limits(limits=2):
         model.fit(X[tr],shuffled)
         shuffled_accuracy=100*accuracy_score(y[te],model.predict(X[te]))
