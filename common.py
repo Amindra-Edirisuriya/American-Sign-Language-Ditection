@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from asl_data import load_dataset
 ROOT = Path(__file__).resolve().parent
-MODEL_NAMES = ('random_forest', 'knn', 'decision_tree')
+MODEL_NAMES = ('random_forest', 'knn', 'decision_tree', 'logistic_regression', 'svm')
 PARTITIONS = ('train', 'validation', 'test')
 
 def table(path, rows):
@@ -35,7 +35,7 @@ def load_prepared(prepared=ROOT/'prepared'):
         groups,keep,train,val,test=[d[k] for k in ('groups','keep','train','validation','test')]
     digest=fingerprint(X,y,ids,t,groups,train,val,test,meta['config'])
     if digest != meta['fingerprint']:
-        raise ValueError('Data or split changed. Run preprocessing, then all three models again.')
+        raise ValueError('Data or split changed. Run preprocessing, then all five models again.')
     expected=np.sort(np.concatenate([train,val,test]))
     if not np.array_equal(expected,keep) or len(np.unique(expected)) != len(expected):
         raise ValueError('Partitions must cover each retained sample exactly once.')

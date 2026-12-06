@@ -1,9 +1,14 @@
-"""Member 3: K nearest neighbours. Scaling is handled by evaluation.py."""
+"""Member 3: K nearest neighbours. Tuned on training groups only; see evaluation.py."""
 from sklearn.neighbors import KNeighborsClassifier
 from evaluation import cli
 
-def build_model():
-    return KNeighborsClassifier(n_neighbors=3,n_jobs=2)
+GRID = {
+    'n_neighbors': [3, 5, 9, 15, 25],     # larger k votes over more neighbours
+    'weights': ['uniform', 'distance'],   # 'distance' trusts closer neighbours more
+}
 
-if __name__=='__main__':
-    cli('knn',build_model())
+def build_model():
+    return KNeighborsClassifier(n_jobs=1)
+
+if __name__ == '__main__':
+    cli('knn', build_model(), GRID)

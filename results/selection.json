@@ -1,0 +1,5 @@
+{
+  "model": "svm",
+  "fingerprint": "00daf11989dd5d767b1d32f4ae80341f2cb3c622b607587a485a3fa93cfe4237",
+  "pipeline": "svm/pipeline.joblib"
+}

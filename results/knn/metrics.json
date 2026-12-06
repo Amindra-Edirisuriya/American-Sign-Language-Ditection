@@ -1,57 +1,60 @@
 {
   "model": "knn",
-  "protocol": "randomized_group_holdout_v1",
-  "fingerprint": "0215bf14cf7bb020c9a10b7dd8974bf41b2a09ef8ae0a40cab8e29cc3d94d6da",
+  "protocol": "randomized_group_holdout_v2",
+  "fingerprint": "00daf11989dd5d767b1d32f4ae80341f2cb3c622b607587a485a3fa93cfe4237",
+  "tuning": {
+    "cv": "StratifiedGroupKFold(5, shuffle=True, random_state=42) on training groups",
+    "scoring": "f1_macro",
+    "settings_tried": 10,
+    "grid": {
+      "n_neighbors": [
+        3,
+        5,
+        9,
+        15,
+        25
+      ],
+      "weights": [
+        "uniform",
+        "distance"
+      ]
+    },
+    "best_params": {
+      "n_neighbors": 3,
+      "weights": "distance"
+    },
+    "cv_macro_f1_mean": 0.9070383207133828,
+    "cv_macro_f1_std": 0.03752085427789694,
+    "train_macro_f1_mean": 1.0,
+    "tune_seconds": 51.663131599954795
+  },
   "scores": {
     "train": {
-      "samples": 38490,
-      "accuracy_pct": 99.90646921278254,
-      "errors": 36,
-      "predict_seconds": 4.678835100000015
+      "samples": 38938,
+      "accuracy_pct": 100.0,
+      "macro_f1": 1.0,
+      "errors": 0,
+      "predict_seconds": 1.1563710999907926
     },
     "validation": {
-      "samples": 12712,
-      "accuracy_pct": 78.52422907488987,
-      "errors": 2730,
-      "predict_seconds": 1.0876246999998784
-    },
-    "test": {
-      "samples": 12517,
-      "accuracy_pct": 65.87041623392187,
-      "errors": 4272,
-      "predict_seconds": 1.0745497000000341
+      "samples": 12375,
+      "accuracy_pct": 94.94141414141414,
+      "macro_f1": 0.9472687645227335,
+      "errors": 626,
+      "predict_seconds": 0.5222992000053637
     }
   },
-  "train_test_gap_pp": 34.03605297886067,
-  "macro_f1": 0.7165397375959549,
-  "weighted_f1": 0.5956058760384629,
-  "mean_group_accuracy_pct": 99.84286123308553,
-  "test_groups": 6613,
-  "fit_seconds": 0.08965320000015709,
+  "test_opened": false,
   "estimator_params": {
     "algorithm": "auto",
     "leaf_size": 30,
     "metric": "minkowski",
     "metric_params": null,
-    "n_jobs": 2,
+    "n_jobs": 1,
     "n_neighbors": 3,
     "p": 2,
-    "weights": "uniform"
+    "weights": "distance"
   },
-  "timestamp_status_scores": [
-    {
-      "group": "known_timestamp",
-      "samples": 5644,
-      "errors": 4039,
-      "accuracy_pct": 28.437278525868177
-    },
-    {
-      "group": "unknown_timestamp",
-      "samples": 6873,
-      "errors": 233,
-      "accuracy_pct": 96.60992288665794
-    }
-  ],
   "versions": {
     "numpy": "2.3.5",
     "scipy": "1.17.0",

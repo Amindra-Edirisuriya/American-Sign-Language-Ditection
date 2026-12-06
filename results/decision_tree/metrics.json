@@ -1,33 +1,56 @@
 {
   "model": "decision_tree",
-  "protocol": "randomized_group_holdout_v1",
-  "fingerprint": "0215bf14cf7bb020c9a10b7dd8974bf41b2a09ef8ae0a40cab8e29cc3d94d6da",
+  "protocol": "randomized_group_holdout_v2",
+  "fingerprint": "00daf11989dd5d767b1d32f4ae80341f2cb3c622b607587a485a3fa93cfe4237",
+  "tuning": {
+    "cv": "StratifiedGroupKFold(5, shuffle=True, random_state=42) on training groups",
+    "scoring": "f1_macro",
+    "settings_tried": 36,
+    "grid": {
+      "max_depth": [
+        null,
+        25,
+        15,
+        10
+      ],
+      "min_samples_leaf": [
+        1,
+        5,
+        10
+      ],
+      "ccp_alpha": [
+        0.0,
+        0.0001,
+        0.001
+      ]
+    },
+    "best_params": {
+      "ccp_alpha": 0.0,
+      "max_depth": null,
+      "min_samples_leaf": 1
+    },
+    "cv_macro_f1_mean": 0.8627834462121375,
+    "cv_macro_f1_std": 0.036805542396629955,
+    "train_macro_f1_mean": 1.0,
+    "tune_seconds": 48.85533980000764
+  },
   "scores": {
     "train": {
-      "samples": 38490,
+      "samples": 38938,
       "accuracy_pct": 100.0,
+      "macro_f1": 1.0,
       "errors": 0,
-      "predict_seconds": 0.07093829999985246
+      "predict_seconds": 0.05606259999331087
     },
     "validation": {
-      "samples": 12712,
-      "accuracy_pct": 63.76651982378855,
-      "errors": 4606,
-      "predict_seconds": 0.020949199999904522
-    },
-    "test": {
-      "samples": 12517,
-      "accuracy_pct": 64.71199169129983,
-      "errors": 4417,
-      "predict_seconds": 0.020359000000098604
+      "samples": 12375,
+      "accuracy_pct": 72.75151515151515,
+      "macro_f1": 0.7817990643083121,
+      "errors": 3372,
+      "predict_seconds": 0.017332400020677596
     }
   },
-  "train_test_gap_pp": 35.28800830870017,
-  "macro_f1": 0.7133174192768289,
-  "weighted_f1": 0.5895579570994138,
-  "mean_group_accuracy_pct": 99.24136228773642,
-  "test_groups": 6613,
-  "fit_seconds": 8.444757799999934,
+  "test_opened": false,
   "estimator_params": {
     "ccp_alpha": 0.0,
     "class_weight": null,
@@ -43,20 +66,6 @@
     "random_state": 42,
     "splitter": "best"
   },
-  "timestamp_status_scores": [
-    {
-      "group": "known_timestamp",
-      "samples": 5644,
-      "errors": 4103,
-      "accuracy_pct": 27.303330970942596
-    },
-    {
-      "group": "unknown_timestamp",
-      "samples": 6873,
-      "errors": 314,
-      "accuracy_pct": 95.43139822493816
-    }
-  ],
   "versions": {
     "numpy": "2.3.5",
     "scipy": "1.17.0",
@@ -64,5 +73,5 @@
     "joblib": "1.5.3",
     "threadpoolctl": "3.6.0"
   },
-  "python": "3.12.0"
+  "python": "3.12.5"
 }

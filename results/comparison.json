@@ -1,0 +1,59 @@
+{
+  "protocol": "randomized_group_holdout_v2",
+  "fingerprint": "00daf11989dd5d767b1d32f4ae80341f2cb3c622b607587a485a3fa93cfe4237",
+  "selected_by_validation": "svm",
+  "selection_rule": "Highest validation macro-F1, then validation accuracy. Test scores never change the selection.",
+  "test_opened": false,
+  "rows": [
+    {
+      "model": "random_forest",
+      "best_params": "{\"max_depth\": null, \"max_features\": 0.3, \"min_samples_leaf\": 2}",
+      "cv_macro_f1_mean": 0.9203467785601849,
+      "cv_macro_f1_std": 0.04586617731576123,
+      "train_accuracy_pct": 99.97945451743799,
+      "validation_accuracy_pct": 86.22222222222223,
+      "validation_macro_f1": 0.8838516797900332,
+      "train_validation_gap_pp": 13.757232295215758
+    },
+    {
+      "model": "knn",
+      "best_params": "{\"n_neighbors\": 3, \"weights\": \"distance\"}",
+      "cv_macro_f1_mean": 0.9070383207133828,
+      "cv_macro_f1_std": 0.03752085427789694,
+      "train_accuracy_pct": 100.0,
+      "validation_accuracy_pct": 94.94141414141414,
+      "validation_macro_f1": 0.9472687645227335,
+      "train_validation_gap_pp": 5.058585858585857
+    },
+    {
+      "model": "decision_tree",
+      "best_params": "{\"ccp_alpha\": 0.0, \"max_depth\": null, \"min_samples_leaf\": 1}",
+      "cv_macro_f1_mean": 0.8627834462121375,
+      "cv_macro_f1_std": 0.036805542396629955,
+      "train_accuracy_pct": 100.0,
+      "validation_accuracy_pct": 72.75151515151515,
+      "validation_macro_f1": 0.7817990643083121,
+      "train_validation_gap_pp": 27.24848484848485
+    },
+    {
+      "model": "logistic_regression",
+      "best_params": "{\"C\": 10}",
+      "cv_macro_f1_mean": 0.9179383704020996,
+      "cv_macro_f1_std": 0.0519052045818516,
+      "train_accuracy_pct": 99.88186347526837,
+      "validation_accuracy_pct": 95.87878787878788,
+      "validation_macro_f1": 0.961728213683622,
+      "train_validation_gap_pp": 4.0030755964805
+    },
+    {
+      "model": "svm",
+      "best_params": "{\"C\": 1000, \"gamma\": 0.01}",
+      "cv_macro_f1_mean": 0.9369805665830274,
+      "cv_macro_f1_std": 0.046590352796764864,
+      "train_accuracy_pct": 100.0,
+      "validation_accuracy_pct": 96.82424242424243,
+      "validation_macro_f1": 0.9649040886743059,
+      "train_validation_gap_pp": 3.1757575757575722
+    }
+  ]
+}
