@@ -59,7 +59,7 @@
 <script type="module">
   import { mountTopbar, setupStage, STATE_TEXT } from './js/ui.js';
   import { ArenaSocket } from './js/ws.js';
-  import { $, h, refUrl, fill } from './js/common.js';
+  import { $, h, refUrl, fill, setLabel } from './js/common.js';
   import { RoomClient, renderScoreboard, leaderboardTable, resultsList } from './js/room.js';
   import { play as sound } from './js/sound.js';
 
@@ -156,7 +156,7 @@
     const [text, cls] = STATE_TEXT[msg.state] || [msg.state, ''];
     $('#state').textContent = text;
     $('#state').className = 'badge ' + cls;
-    $('#live').textContent = msg.state === 'NO_HAND' || msg.state === 'UNSURE' ? '' : (msg.stable || '');
+    setLabel($('#live'), msg.state === 'NO_HAND' || msg.state === 'UNSURE' ? '' : (msg.stable || ''));
     if (stage) stage.ring.update(msg.hold, msg.state, msg.stable);
   }
 

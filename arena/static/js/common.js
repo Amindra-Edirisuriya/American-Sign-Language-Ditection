@@ -28,6 +28,12 @@ export function fill(el, ...children) {
   return el;
 }
 
+/** Show a predicted label; control signs (Space, Speak, Confirm) get the smaller 'long' style. */
+export function setLabel(el, text) {
+  el.textContent = text || '';
+  el.classList.toggle('long', (text || '').length > 2);
+}
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 
 export function refUrl(label) { return `/refs/${encodeURIComponent(label)}.png`; }

@@ -51,7 +51,7 @@
 <script type="module">
   import { mountTopbar, setupStage, STATE_TEXT } from './js/ui.js';
   import { ArenaSocket } from './js/ws.js';
-  import { $, h, refUrl } from './js/common.js';
+  import { $, h, refUrl, setLabel } from './js/common.js';
 
   let current = null;
   mountTopbar('talk.html', { chartTarget: () => current });
@@ -106,6 +106,8 @@
     keep(s);
     const word = $('#word');
     word.replaceChildren(document.createTextNode(s.word), h('span', { class: 'caret' }));
+    word.classList.toggle('mid', s.word.length > 10 && s.word.length <= 20);
+    word.classList.toggle('long', s.word.length > 20);
     if (s.last && s.last.startsWith('letter:')) { word.classList.remove('flash'); void word.offsetWidth; word.classList.add('flash'); }
     $('#sentence').textContent = s.sentence;
     const hist = $('#history');
@@ -129,7 +131,7 @@
         $('#state').textContent = text;
         $('#state').className = 'badge ' + cls;
         current = msg.stable || null;
-        $('#live').textContent = msg.state === 'NO_HAND' || msg.state === 'UNSURE' ? '' : (msg.stable || '');
+        setLabel($('#live'), msg.state === 'NO_HAND' || msg.state === 'UNSURE' ? '' : (msg.stable || ''));
         stage.ring.update(msg.hold, msg.state, msg.stable);
       } else if (msg.type === 'error') console.warn(msg.message);
     },
