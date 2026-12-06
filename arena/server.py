@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .recognizer import Recognizer, RecognizerConfig
 from .talk import TalkBuilder
+from .learn import judge, LEARNED_AFTER
 
 STATIC = Path(__file__).resolve().parent / 'static'
 MAX_MESSAGE = 8192          # bytes; a frame is about 1.3 kB
@@ -42,6 +43,7 @@ class SoloSession:
     def set_target(self, target):
         try:
             self.recognizer.set_target(target)
+            self.recognizer.reset()            # a new target starts a fresh attempt
         except ValueError as exc:
             raise ProtocolError(str(exc)) from None
 
@@ -87,7 +89,16 @@ class TalkSession(SoloSession):
         return super().on_message(msg)
 
 
-SESSION_TYPES = {'talk': TalkSession}
+class LearnSession(SoloSession):
+    """Each confirmation while a target is set is judged; the page keeps the progress."""
+
+    def on_prediction(self, pred):
+        if pred['confirmed'] and self.recognizer.target:
+            return [judge(self.recognizer.target, pred['confirmed'])]
+        return []
+
+
+SESSION_TYPES = {'talk': TalkSession, 'learn': LearnSession}
 
 
 def make_solo(app_state, mode, target=None):
@@ -113,7 +124,8 @@ def create_app(service=None, clock=time.monotonic, max_fps=20, recognizer_config
             'letters': [c for c in service.classes if len(c) == 1],
             'control_signs': [c for c in CONTROL_SIGNS if c in service.classes],
             'motion_letters': list(MOTION_LETTERS),
-            'hold_frames': cfg.hold, 'send_fps': 12,
+            'hold_frames': cfg.hold, 'send_fps': 12, 'learned_after': LEARNED_AFTER,
+            'margin_threshold': Recognizer(service.classes, service.kind, cfg).threshold,
         }
 
     @app.websocket('/ws')

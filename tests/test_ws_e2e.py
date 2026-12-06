@@ -19,7 +19,7 @@ def hold(ws, lm, frames=10):
         pred = ws.receive_json()
         assert pred['type'] == 'prediction'
         preds.append(pred)
-        if pred['confirmed'] and ws.mode in ('talk',):
+        if pred['confirmed'] and ws.mode in ('talk', 'learn'):
             extra.append(ws.receive_json())
     return preds, extra
 
@@ -64,3 +64,33 @@ def test_talk_holding_a_letter_does_not_repeat_it(client, real_frame):
         ws.receive_json()
         _, extra = hold(ws, real_frame('Y'), 40)
         assert [e['word'] for e in extra] == ['Y']
+
+
+def test_learn_session_reports_rank_margin_and_results(client, real_frame):
+    with client.websocket_connect('/ws') as ws:
+        assert start(ws, 'learn', target='B')['target'] == 'B'
+        preds, extra = hold(ws, real_frame('B'))
+        assert all(p['target'] == 'B' and p['target_rank'] == 1 and p['target_margin'] > 0 for p in preds)
+        assert extra == [{'type': 'learn_result', 'target': 'B', 'signed': 'B', 'correct': True, 'tip': None}]
+
+        # the same letter again needs the hand to drop first
+        _, extra = hold(ws, real_frame('B'), 10)
+        assert extra == []
+        hold(ws, None, 1)
+        _, extra = hold(ws, real_frame('B'))
+        assert [e['correct'] for e in extra] == [True]
+
+        # a known confusion: target M, signing N gives a tip
+        ws.send_json({'type': 'set_target', 'target': 'M'})
+        assert ws.receive_json()['target'] == 'M'
+        preds, extra = hold(ws, real_frame('N'))
+        assert preds[-1]['target_rank'] > 1 and preds[-1]['target_margin'] < 0
+        assert extra[0]['signed'] == 'N' and extra[0]['correct'] is False and 'M tucks' in extra[0]['tip']
+
+
+def test_learn_without_target_sends_no_results(client, real_frame):
+    with client.websocket_connect('/ws') as ws:
+        start(ws, 'learn')
+        ws.mode = 'practice'          # no learn_result expected
+        preds, _ = hold(ws, real_frame('A'))
+        assert preds[-1]['state'] == 'LOCKED' and preds[-1]['target_rank'] is None
