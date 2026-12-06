@@ -1,151 +1,105 @@
-# ASL randomized group project
+# ASL hand-landmark classification (v2)
 
-This is the revised project for four members: one preprocessing contribution and three model contributions. It trains Random Forest, KNN and Decision Tree using a fixed randomized group holdout. It includes the dataset, prepared split, trained pipelines, measured results, notebooks, checks and explanations.
+Classifies 28 American Sign Language signs (A–Y, Space, Speak, Confirm) from 21 MediaPipe hand landmarks (63 numbers per frame) with five models: Random Forest, KNN, Decision Tree, Logistic Regression and SVM.
 
-Start with the measured results in `results/REPORT.md`. Read `docs/METHOD_AND_LIMITATIONS.md` before describing the scores to your lecturer. This project has no chronological training protocol and no SVM model.
+**Result:** the validation-selected SVM reaches **99.61% test accuracy** (macro-F1 0.997) on 12,406 test frames, with no exact, timestamp or near-duplicate overlap between training, validation and test. Full measured results: `results/REPORT.md`.
 
-## What changed
+## What changed in v2, and why
 
-- Construct connected groups from exact coordinate matches and known same-class filename timestamps at most 1,000 ms apart.
-- Build groups on all original rows before removing repeated vectors, so removed observations cannot break temporal connections.
-- Remove repeated single-label vectors once, using a deterministic representative. Quarantine all rows of a conflicting-label exact vector if one is found.
-- Assign whole groups to partitions using fixed shuffled stratified group folds. There is no earlier/later assignment rule.
-- Use shared partitions and training-only scaling for all three algorithms.
-- Run an independent overlap audit before each model fits.
-- Select a model using validation accuracy, then report all three models' test scores.
+| Version | Split | Features | Test accuracy | On unseen recording sessions |
+|---|---|---|---|---|
+| v0 | Random 80/20 frame split | Raw coordinates | ≈99.9% | not measured |
+| v1 | Group holdout (exact + 1 s timestamp links) | Raw coordinates | 65–68% | 27–34% |
+| v2 | Group holdout + near-duplicate links | Hand-normalised | 85–99.6% | see `REPORT.md` |
 
-Known overlap checks pass. Unknown timestamps and absent signer/session IDs remain limitations. The project does not claim all possible leakage is eliminated.
+- **v0 leaked.** Consecutive video frames are almost identical, so a random split tested the models on near-copies of their training frames.
+- **v1 fixed part of it,** but frames without timestamps were still split one by one: 81% of those test frames had a near-twin in training. It also showed that raw camera coordinates do not carry over to new recording sessions (≈30% accuracy there).
+- **v2 fixes both:**
+  1. `grouping.py` links same-letter frames closer than 0.022 (about one video-frame step). The audit confirms zero near-duplicate pairs across partitions.
+  2. `features.py` (`HandNormalizer`) puts the wrist at the origin, scales by palm length and mirrors left hands. It uses only each frame's own landmarks, so it cannot leak.
+  3. Every model is tuned with 5-fold `StratifiedGroupKFold` on training groups only, selected on validation, and tested once.
 
-## 1 Install
+## Results (v2)
 
-Extract the entire ZIP. Open a terminal in `ASL_Random_Group_Project`.
-Use Python 3.12; the completed run used Python 3.12.14.
+| Model | Best setting | CV macro-F1 | Train % | Validation % | Test % |
+|---|---|---:|---:|---:|---:|
+| **SVM (selected)** | C=1000, gamma=0.01 | 0.937 ± 0.047 | 100.00 | 96.82 | **99.61** |
+| Logistic Regression | C=10 | 0.918 ± 0.052 | 99.88 | 95.88 | 98.41 |
+| Random Forest | max_features=0.3, min_samples_leaf=2 | 0.920 ± 0.046 | 99.98 | 86.22 | 97.78 |
+| KNN | k=3, distance weights | 0.907 ± 0.038 | 100.00 | 94.94 | 90.24 |
+| Decision Tree | unpruned | 0.863 ± 0.037 | 100.00 | 72.75 | 85.38 |
 
-Windows PowerShell:
+SVM and Logistic Regression are within the CV spread of each other. Validation and test disagree for some models because each letter comes from only a few recording sessions; the CV mean ± std is the steadiest estimate.
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-On Linux/macOS use `python3.12 -m venv .venv`, then `.venv/bin/python` for subsequent commands.
-Each member creates their own environment; do not copy another computer's `.venv` directory.
-Optional notebooks:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-notebooks.txt
-```
-
-Select `.venv` as the notebook kernel. Notebook cells are supplied unexecuted. The included results came from running the Python scripts.
-
-## 2 Assign the contributions
+## Team
 
 | Member | Contribution | Python file | Notebook |
 |---|---|---|---|
-| 1 | Data preparation and audit | `preprocessing.py` | `00_preprocessing.ipynb` |
+| 1 | Data preparation, audit, hand normalisation | `preprocessing.py`, `grouping.py`, `audit.py`, `features.py` | `00_preprocessing.ipynb` |
 | 2 | Random Forest | `random_forest.py` | `01_random_forest.ipynb` |
 | 3 | KNN | `knn.py` | `02_knn.ipynb` |
 | 4 | Decision Tree | `decision_tree.py` | `03_decision_tree.ipynb` |
+| (shared) | Logistic Regression, SVM | `logistic_regression.py`, `svm.py` | `04_logistic_regression.ipynb`, `05_svm.ipynb` |
 
-Every member needs the complete project folder. The model files call shared helpers; they are separate contributions within this project, not standalone files.
+Edit the Team table to match who did what.
 
-## 3 Prepare once
+## How to reproduce (Windows, cmd)
 
-Member 1 runs:
-
-```powershell
-.\.venv\Scripts\python.exe preprocessing.py
-.\.venv\Scripts\python.exe audit.py
+```
+py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+pip install -r requirements.txt
 ```
 
-Check `prepared/metadata.json`, `class_counts.csv`, `split_manifest.csv` and `overlap_audit.json`.
-Share the source, `data/` and the same `prepared/` folder with the model members.
-The package already contains this prepared split; running preprocessing reproduces it with the pinned versions.
+1. **Prepare the split and audit it**
+   ```
+   python preprocessing.py
+   python audit.py
+   ```
+2. **Tune each model on training groups** (test stays closed). Each prints its best setting, CV score, train % and validation %. Random Forest needs `--jobs 4` on 16 GB of RAM.
+   ```
+   python logistic_regression.py
+   python knn.py
+   python decision_tree.py
+   python svm.py
+   python random_forest.py --jobs 4
+   python compare_models.py
+   ```
+3. **Open the test set once** for all five frozen pipelines. A lock file (`results/test_opened.json`) stops accidental reruns.
+   ```
+   python final_test.py
+   ```
+4. **Check and report**
+   ```
+   python sanity_checks.py
+   python verify_project.py
+   python write_report.py
+   ```
+5. **Predict one sample** (21 rows of `Landmark,X,Y,Z`)
+   ```
+   python predict.py data\example_landmarks.csv
+   python predict.py data\example_landmarks.csv --model logistic_regression
+   ```
 
-The original raw dataset ZIP can be used without extracting its thousands of CSV files:
-
-```powershell
-.\.venv\Scripts\python.exe preprocessing.py --data "C:\path\media_pipe_keypoints_dataset.zip"
+Notebooks (read the saved results; they do not retrain):
+```
+pip install -r requirements-notebooks.txt
+jupyter lab
 ```
 
-This caches the loaded arrays as `data/landmarks.npz`. Preprocessing changes require rerunning all three models.
+## Folders
 
-## 4 Train your assigned model
+- `data/`: landmark arrays (`landmarks.npz`) and one example sample.
+- `prepared/`: v2 split, class counts and overlap audit.
+- `results/`: v2 tuned models, CV tables, test results, `REPORT.md`.
+- `prepared_v1/`, `results_v1/`: the earlier v1 split and results, kept for the before/after comparison (also tagged `v1-group-holdout` in git).
+- `notebooks/`: earlier exploration and the data-leakage investigation.
 
-Each member runs one command:
+## Limits
 
-```powershell
-.\.venv\Scripts\python.exe random_forest.py
-.\.venv\Scripts\python.exe knn.py
-.\.venv\Scripts\python.exe decision_tree.py
-```
+- Signer and session IDs are not in the data, so independence between partitions is checked only for exact copies, timestamps and near-duplicates.
+- Linking near-duplicates joins whole videos, so some letters have most of their frames in one partition (`prepared/class_counts.csv`).
+- No webcam capture; the project classifies single landmark frames, not motion or sentences.
+- The dataset's licence must be checked before public redistribution.
 
-Editing is optional. Each script already defines a working estimator. It loads the common partitions, fits its scaler and classifier on training samples, evaluates all three partitions and saves results.
-
-Outputs are separate: `results/random_forest/`, `results/knn/`, `results/decision_tree/`.
-A rerun overwrites that model's saved baseline outputs. Use `--output experiments/my_run` for exploratory outputs if you want to preserve the packaged baseline.
-
-## 5 Combine and compare
-
-Copy each member's model result folder into the same `results/` folder, then run:
-
-```powershell
-.\.venv\Scripts\python.exe compare_models.py
-.\.venv\Scripts\python.exe verify_project.py
-.\.venv\Scripts\python.exe write_report.py
-```
-
-The comparison rejects results with mismatched data/split fingerprints. It selects by validation accuracy and writes `comparison.csv`, `comparison.json` and `selection.json`. It does not retrain the winner.
-
-In the completed run KNN wins on validation; Random Forest is highest on test. Keep the validation-selected KNN rather than switching after seeing test results.
-
-## 6 One command option
-
-To reproduce preparation, all three models, comparison, control checks, verification and report:
-
-```powershell
-.\.venv\Scripts\python.exe run_all.py
-```
-
-For a four-member contribution, use the separate commands above. Both paths call the same source.
-
-## 7 Predict one CSV
-
-```powershell
-.\.venv\Scripts\python.exe predict.py data/example_landmarks.csv
-```
-
-The example is one held-out dataset sample, included only to demonstrate the input format. Its actual label is A; the packaged selected KNN predicts N. This demonstrates a real error, even with a high neighbour vote score, rather than claiming the sample proves live accuracy. It is not a new external evaluation. For your own sample, provide 21 rows with `Landmark,X,Y,Z` columns in the same coordinate convention. The script loads the selected fitted pipeline. Do not scale its input manually.
-
-No webcam capture interface is included. This project evaluates extracted landmark vectors, not motion sequences or sentence translation.
-
-## 8 Check the work
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe verify_project.py
-.\.venv\Scripts\python.exe sanity_checks.py
-```
-
-Optional full comparison with original CSVs:
-
-```powershell
-.\.venv\Scripts\python.exe verify_project.py --raw "C:\path\media_pipe_keypoints_dataset.zip"
-```
-
-The completed delivery includes `results/verification.json`, `sanity_checks.json` and `unit_tests.txt`.
-These checks do not require running a chronological experiment or any fourth classifier.
-
-## Files to read next
-
-- `docs/METHOD_AND_LIMITATIONS.md`: exact split method, audit scope and interpretation.
-- `docs/STUDY_GUIDE.md`: preprocessing, model explanations, metrics and viva questions.
-- `docs/GROUP_WORK_PLAN.md`: responsibilities and next steps.
-- `results/REPORT.md`: only the new measured randomized-group results.
-
-## Original sources
-
-Original team repository: https://github.com/Amindra-Edirisuriya/American-Sign-Language-Ditection
-Data: supplied MediaPipe CSV ZIP, numerically checked against the compact input.
-Dataset publisher/license information must be verified separately before public redistribution.
-The referenced proposal PDF was not provided, so proposal-specific alignment is not claimed.
+Original repository: https://github.com/Amindra-Edirisuriya/American-Sign-Language-Ditection
