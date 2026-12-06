@@ -31,6 +31,23 @@ Classifies 28 American Sign Language signs (A–Y, Space, Speak, Confirm) from 2
 
 SVM and Logistic Regression are within the CV spread of each other. Validation and test disagree for some models because each letter comes from only a few recording sessions; the CV mean ± std is the steadiest estimate.
 
+## Evaluations
+
+Everything needed for the final evaluation, with figures, is in two folders:
+
+- **[evaluations/](evaluations/README.md)**: the five final (v2) models.
+  - [Summary of all models](evaluations/README.md): test measures (accuracy, balanced accuracy, macro precision/recall/F1, Cohen's kappa, MCC, errors) and learning-curve gaps.
+  - [All learning curves on one page](evaluations/learning_curves_all_models.png)
+  - [Every measure for every model and partition](evaluations/evaluation_summary.csv)
+  - One folder per model, each with a `SUMMARY.md`, a learning curve, confusion matrices (train, validation, test; counts and row-normalised), per-letter scores and the most frequent mistakes: [SVM](evaluations/svm/SUMMARY.md), [Logistic Regression](evaluations/logistic_regression/SUMMARY.md), [Random Forest](evaluations/random_forest/SUMMARY.md), [KNN](evaluations/knn/SUMMARY.md), [Decision Tree](evaluations/decision_tree/SUMMARY.md).
+- **[evaluations_v1/](evaluations_v1/README.md)**: the same evaluation for the three v1 models (raw coordinates), kept separately for the before/after comparison.
+  - [v1 summary](evaluations_v1/README.md), including accuracy on unseen recording sessions (27–34%) and v1 next to the final models
+  - [v1 learning curves](evaluations_v1/learning_curves_all_models.png)
+  - [v1 vs final, test set](evaluations_v1/v1_vs_final.csv)
+  - Per model: [Random Forest](evaluations_v1/random_forest/SUMMARY.md), [KNN](evaluations_v1/knn/SUMMARY.md), [Decision Tree](evaluations_v1/decision_tree/SUMMARY.md)
+
+The learning curves refit each saved pipeline on 5%–100% of the training rows with 5-fold group cross-validation; the validation and test sets are not used. Confusion matrices and measures are computed from the saved prediction files, so nothing is retrained.
+
 ## Team
 
 | Member | Contribution | Python file | Notebook |
@@ -75,7 +92,12 @@ pip install -r requirements.txt
    python verify_project.py
    python write_report.py
    ```
-5. **Predict one sample** (21 rows of `Landmark,X,Y,Z`)
+5. **Build the evaluation folders** (confusion matrices, measures, learning curves). The learning curves take a few minutes the first time and are cached after that; `--redo` recomputes them.
+   ```
+   python make_evaluations.py
+   python make_evaluations.py --v1
+   ```
+6. **Predict one sample** (21 rows of `Landmark,X,Y,Z`)
    ```
    python predict.py data\example_landmarks.csv
    python predict.py data\example_landmarks.csv --model logistic_regression
@@ -203,6 +225,7 @@ engine with a fake clock, the Talk builder, HTTPS certificates and full WebSocke
 - `data/`: landmark arrays (`landmarks.npz`) and one example sample.
 - `prepared/`: v2 split, class counts and overlap audit.
 - `results/`: v2 tuned models, CV tables, test results, `REPORT.md`.
+- `evaluations/`, `evaluations_v1/`: evaluation measures, confusion matrices and learning curves for the final and v1 models (see [Evaluations](#evaluations)).
 - `prepared_v1/`, `results_v1/`: the earlier v1 split and results, kept for the before/after comparison (also tagged `v1-group-holdout` in git).
 - `notebooks/`: earlier exploration and the data-leakage investigation.
 - `arena/`: UnMuted web app (server, game engine, static pages, reference images); `run_arena.py` starts it.
