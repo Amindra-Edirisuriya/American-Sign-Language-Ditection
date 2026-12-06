@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign chart · Sign Arena</title>
+<link rel="stylesheet" href="css/arena.css">
+</head>
+<body>
+<main>
+  <h1>Sign chart</h1>
+  <p class="muted" style="max-width:46rem">The ASL fingerspelling handshapes this app recognises. Copy the shape with
+    your hand facing the camera. Tip: open this page on a second screen or phone while you play.</p>
+  <div class="card" id="chart"></div>
+</main>
+<script type="module">
+  import { mountTopbar } from './js/ui.js';
+  import { renderChart } from './js/chart.js';
+  mountTopbar('chart.html');
+  const hl = new URLSearchParams(location.search).get('letter');
+  renderChart(document.getElementById('chart'), { highlight: hl });
+</script>
+</body>
+</html>
