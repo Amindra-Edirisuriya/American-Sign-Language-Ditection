@@ -29,8 +29,8 @@ NAMES = dict(random_forest='Random Forest', knn='KNN', decision_tree='Decision T
              logistic_regression='Logistic Regression', svm='SVM (RBF)')
 
 
-def read_predictions(model, part):
-    path = ROOT / 'results' / model / f'{part}_predictions.csv'
+def read_predictions(model, part, results=ROOT / 'results'):
+    path = results / model / f'{part}_predictions.csv'
     if not path.exists():
         return None
     with path.open(newline='', encoding='utf-8') as f:
@@ -91,13 +91,13 @@ def heatmap(cm, labels, title, path, normalized):
     return True
 
 
-def evaluate(model, labels):
-    out = ROOT / 'results' / model / 'evaluation'
+def evaluate(model, labels, results=ROOT / 'results'):
+    out = results / model / 'evaluation'
     out.mkdir(parents=True, exist_ok=True)
     summary_rows, md = [], [f'# {NAMES[model]}: evaluation', '',
                             'Computed from the saved prediction files; nothing was retrained or re-scored.', '']
     for part in PARTITIONS:
-        pred = read_predictions(model, part)
+        pred = read_predictions(model, part, results)
         if pred is None:
             continue
         y, p = pred
