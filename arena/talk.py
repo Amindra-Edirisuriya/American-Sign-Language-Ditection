@@ -97,6 +97,20 @@ class TalkBuilder:
         self.word, self.words = '', []
         return self._done('clear')
 
+    def restore(self, saved):
+        """Restore a state the page kept across a reconnect; invalid parts are ignored."""
+        if not isinstance(saved, dict):
+            return
+        ok = lambda t, n: isinstance(t, str) and len(t) <= n and all(c == ' ' or ('A' <= c <= 'Z') for c in t)
+        if ok(saved.get('word'), MAX_WORD):
+            self.word = saved['word']
+        if ok(saved.get('sentence'), MAX_SENTENCE):
+            self.words = saved['sentence'].split()
+        hist = saved.get('history')
+        if isinstance(hist, list):
+            self.history.clear()
+            self.history.extend([h for h in hist[:50] if ok(h, MAX_SENTENCE) and h.strip()][-HISTORY:])
+
     def state(self):
         return {'type': 'talk_state', 'word': self.word, 'sentence': self.sentence,
                 'history': list(self.history), 'speak_now': self.speak_now, 'last': self.last}

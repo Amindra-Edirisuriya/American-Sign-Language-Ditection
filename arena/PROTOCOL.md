@@ -46,6 +46,9 @@ and a `talk_state` follows the `prediction` that confirmed it.
 | client → server | `{"type":"talk_action","action":"backspace"\|"clear"\|"speak"\|"space"\|"confirm"}` | On-screen buttons. Reply: `talk_state`. |
 | server → client | `{"type":"talk_state","word":"HEL","sentence":"HI","history":["…"],"speak_now":null\|"HI BOB","last":"letter:L"}` | `speak_now` is set once, when Speak fires; the browser speaks it with `speechSynthesis`. `history` = last 5 spoken sentences, oldest first. |
 
+`solo_start` for Talk may carry `"restore":{"word","sentence","history"}` (the last `talk_state` the page
+saw) so a reconnect or reload keeps the text; only A–Z and spaces within the length limits are accepted.
+
 Speak commits an unfinished word first. Backspace on an empty word reopens the last sentence word.
 
 ## Learn (solo mode `learn`)

@@ -17,6 +17,8 @@ def test_info_and_static_pages(client):
     assert 'J' in info['letters'] and info['control_signs'] == ['Space', 'Speak', 'Confirm']
     for page in ('/', '/practice.html', '/chart.html', '/talk.html', '/learn.html', '/play.html', '/board.html', '/js/room.js', '/js/progress.js', '/css/arena.css', '/js/camera.js', '/refs/A.png'):
         assert client.get(page).status_code == 200, page
+    assert client.get('/js/camera.js').headers['cache-control'] == 'no-cache'
+    assert 'cache-control' not in client.get('/refs/A.png').headers
 
 
 def test_solo_practice_confirms_real_frames(client, real_frame):

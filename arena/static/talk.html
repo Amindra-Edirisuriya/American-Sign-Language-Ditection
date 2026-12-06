@@ -94,8 +94,16 @@
     tts.speak(u);
   }
 
+  // ---- keep the text across reconnects / reloads (sessionStorage, never throws) ----
+  let saved = (() => { try { return JSON.parse(sessionStorage.getItem('arena.talk.state') || 'null'); } catch (e) { return null; } })();
+  function keep(s) {
+    saved = { word: s.word, sentence: s.sentence, history: s.history };
+    try { sessionStorage.setItem('arena.talk.state', JSON.stringify(saved)); } catch (e) { /* ignore */ }
+  }
+
   // ---- rendering ----
   function render(s) {
+    keep(s);
     const word = $('#word');
     word.replaceChildren(document.createTextNode(s.word), h('span', { class: 'caret' }));
     if (s.last && s.last.startsWith('letter:')) { word.classList.remove('flash'); void word.offsetWidth; word.classList.add('flash'); }
@@ -108,7 +116,7 @@
   }
 
   const sock = new ArenaSocket({
-    onOpen: () => sock.send({ type: 'solo_start', mode: 'talk' }),
+    onOpen: () => sock.send({ type: 'solo_start', mode: 'talk', restore: saved }),
     onStatus: st => {
       const el = $('#conn');
       el.className = 'badge ' + (st === 'open' ? 'good' : 'warn');
@@ -126,7 +134,7 @@
       } else if (msg.type === 'error') console.warn(msg.message);
     },
   });
-  // Note: reconnecting starts a fresh talk session on the server (the text is not kept).
+  // After a reconnect the server restores the word, sentence and history sent in solo_start.
   const stage = setupStage($('#stage'), { onFrame: lm => sock.send({ type: 'frame', lm }) });
 
   const act = action => sock.send({ type: 'talk_action', action });

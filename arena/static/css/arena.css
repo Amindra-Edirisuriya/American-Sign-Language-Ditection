@@ -274,3 +274,15 @@ body.board .field input { background: #0d1020; color: #fff; border-color: #262b4
 .chip { padding: .5rem 1rem; border-radius: 999px; background: #1f2442; font-weight: 700; font-size: 1.3rem; }
 .chip.done { background: #164a32; }
 @media (max-width: 900px) { .board-grid { grid-template-columns: 1fr; } .board-main { min-height: 0; } }
+
+/* small-screen safety: grid children may shrink, long links wrap, inputs fill their card */
+.layout-2 > *, .play-grid > *, .board-grid > *, .join-grid > *, .mode-grid > * { min-width: 0; }
+.field input { width: 100%; min-width: 0; }
+.share, .room-code { overflow-wrap: anywhere; }
+.sound-btn { padding-left: .7rem; padding-right: .7rem; }
+@media (max-width: 860px) {
+  .learn-side { order: -1; }
+  .stage .overlay h2 { font-size: 1.3rem; }
+  .stage .overlay p { font-size: .95rem; }
+  body.board .room-code { letter-spacing: .08em; }
+}

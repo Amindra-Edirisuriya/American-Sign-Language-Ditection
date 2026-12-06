@@ -94,3 +94,15 @@ def test_learn_without_target_sends_no_results(client, real_frame):
         ws.mode = 'practice'          # no learn_result expected
         preds, _ = hold(ws, real_frame('A'))
         assert preds[-1]['state'] == 'LOCKED' and preds[-1]['target_rank'] is None
+
+
+def test_talk_reconnect_restores_text(client, real_frame):
+    with client.websocket_connect('/ws') as ws:
+        start(ws, 'talk')
+        ws.receive_json()
+        _, extra = hold(ws, real_frame('V'))
+        kept = extra[-1]
+    with client.websocket_connect('/ws') as ws:                 # new socket, as after a network drop
+        start(ws, 'talk', restore={'word': kept['word'], 'sentence': 'HI', 'history': ['OK']})
+        state = ws.receive_json()
+        assert state['word'] == 'V' and state['sentence'] == 'HI' and state['history'] == ['OK']

@@ -87,6 +87,117 @@ pip install -r requirements-notebooks.txt
 jupyter lab
 ```
 
+## Sign Arena (web app: Learn, Play, Talk)
+
+A browser app on top of the saved pipelines (default: the validation-selected SVM). It loads
+`results/<model>/pipeline.joblib` read-only and changes no ML result. The webcam and the
+MediaPipe hand tracker run **in the browser**; only 21 hand points (63 numbers) per frame go
+to the server, at most 12 times per second. No video leaves the device.
+
+| Page | What it does |
+|---|---|
+| `index.html` | Home: Learn, Play and Talk cards, the sign chart, camera help |
+| `learn.html` | Pick a letter (or **Next weakest**), copy the reference handshape, see a live "model confidence" bar; 3 correct holds = learned; progress saved in the browser; tips for M/N, K/N, U/X, E/B |
+| `play.html` | **Sign Race** for 2–8 players: same letter for everyone, 10 rounds of 10 s, points for correct + speed + first |
+| `board.html?room=CODE` | Projector view: big letter, countdown, who answered, live scoreboard, final leaderboard (no camera) |
+| `talk.html` | Fingerspell words; sign **Confirm** to add a word, **Space** for a space, **Speak** to have the browser say the sentence |
+| `practice.html` | Live top-3 predictions to test camera and lighting |
+| `chart.html` | Sign chart: every handshape, also a 📖 button on every page |
+
+A sign counts when the model keeps the same top guess for 8 frames in a row (about 0.7 s) with a
+clear margin over the second guess. Holding a sign never repeats it: lower your hand to sign the
+same letter again. Message formats are in `arena/PROTOCOL.md`.
+
+### Install and run (Windows, cmd)
+
+```bat
+.venv\Scripts\activate
+pip install -r requirements-arena.txt
+python run_arena.py
+```
+
+Open `http://localhost:8000` on the same computer. The launcher also prints the LAN address.
+Options: `--port 8080`, `--model logistic_regression`, `--https`.
+
+### Letting other devices join (the camera needs HTTPS)
+
+Browsers allow the camera only on `localhost` or an `https://` address, so phones and other
+laptops need one of these:
+
+**a) Free HTTPS tunnel with cloudflared (recommended, no account needed)**
+
+1. Install once: `winget install --id Cloudflare.cloudflared`
+   (or download `cloudflared-windows-amd64.exe` from https://github.com/cloudflare/cloudflared/releases,
+   rename it to `cloudflared.exe` and put it in this folder).
+2. Keep `python run_arena.py` running and, in a second cmd window:
+   `cloudflared tunnel --url http://localhost:8000`
+3. It prints a link like `https://random-words.trycloudflare.com`. Everyone (including the
+   projector) opens that link. Stop it with Ctrl+C; the link changes every time.
+
+**b) Self-signed HTTPS on the local network**
+
+`python run_arena.py --https` creates a certificate in `arena/certs/` (git-ignored) and serves
+`https://<LAN-IP>:8000`. Each device shows a "connection is not private" warning once: choose
+*Advanced* → *Proceed*. Some phones are stricter than laptops; use cloudflared if one refuses.
+
+**Windows Firewall:** the first time, Windows asks whether Python may use the network: allow it on
+**Private networks**. If devices still cannot connect: Windows Security → Firewall & network
+protection → Allow an app through firewall → tick *Private* for
+`.venv\Scripts\python.exe`. Make sure your Wi-Fi is set to a private network.
+
+### How players join a Sign Race
+
+1. The host opens **Play**, enters a name and presses **Create room**. A 4-letter code appears.
+2. Players open `…/play.html?room=CODE` (or Play → Join a room) and enter the code and a name.
+3. Everyone presses **Start camera** and checks that their hand skeleton appears.
+4. Optional: open `…/board.html?room=CODE` on the projector.
+5. The host presses **Start match**. After a 3 s countdown every round shows one letter; sign it
+   and hold it until the ring fills. 100 points for correct, up to 100 more for speed, 50 for
+   the first correct player; wrong signs are counted but never subtract. A round ends after 10 s
+   or as soon as everyone is correct. If a player's connection drops, they can rejoin with the
+   same name within 30 s and keep their score; if the host leaves, the next player becomes host.
+
+### 3-minute demo script
+
+*Before the audience arrives:* start `python run_arena.py` (plus cloudflared if phones will join)
+and open Talk, Learn and Play once, so the hand tracker (about 17 MB, cached afterwards) is
+already downloaded.
+
+1. **Talk (0:00–0:40).** Open Talk, start the camera, spell **H**, **I**, sign **Confirm**, then
+   **Speak**: the laptop says "hi". Point out that only hand points leave the browser.
+2. **Learn (0:40–1:10).** Open Learn, press **Next weakest**, copy the reference picture and
+   watch the model-confidence bar fill. Sign N while the target is M to show the
+   "You signed N" message with the M/N tip.
+3. **Play (1:10–3:00).** Create a room, show the code on the projector board
+   (`board.html?room=CODE`), let two or three volunteers join from their phones, start the
+   match. The board shows the letter, the countdown and who has answered, then the final
+   leaderboard with accuracy and average reaction time.
+
+### Known limitations
+
+- **Single-frame model:** each prediction uses one frame of 21 landmarks, so the app recognises
+  static handshapes only. Hold-to-confirm smooths the output but does not model motion.
+- **J is a motion letter** and is unreliable; it is excluded from Sign Race and from "Next
+  weakest". There is no Z in the dataset.
+- **Confusable letters:** M/N, K/N, U/X and E/B are often mixed up by the model (Learn shows a tip).
+- **Lighting and framing** matter: light the hand from the front, keep the whole hand in view,
+  palm toward the camera, one hand at a time.
+- **The camera needs HTTPS** on any address other than localhost (see above), and the first load
+  downloads the MediaPipe tracker from cdn.jsdelivr.net and storage.googleapis.com.
+- Scores in the app are model estimates on live video from new people, lighting and cameras,
+  not the measured test results above.
+
+### Tests
+
+```bat
+python -m pytest -q
+python verify_project.py
+```
+
+The tests cover the recognizer (fake score sequences and real test-partition frames), the game
+engine with a fake clock, the Talk builder, HTTPS certificates and full WebSocket sessions
+(multiplayer match, Talk and Learn) driven by real test-partition frames.
+
 ## Folders
 
 - `data/`: landmark arrays (`landmarks.npz`) and one example sample.
@@ -94,6 +205,8 @@ jupyter lab
 - `results/`: v2 tuned models, CV tables, test results, `REPORT.md`.
 - `prepared_v1/`, `results_v1/`: the earlier v1 split and results, kept for the before/after comparison (also tagged `v1-group-holdout` in git).
 - `notebooks/`: earlier exploration and the data-leakage investigation.
+- `arena/`: Sign Arena web app (server, game engine, static pages, reference images); `run_arena.py` starts it.
+- `tests/`: pytest suite for Sign Arena.
 
 ## Limits
 
