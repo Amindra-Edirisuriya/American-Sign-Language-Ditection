@@ -61,9 +61,10 @@
   import { ArenaSocket } from './js/ws.js';
   import { $, h, refUrl, fill } from './js/common.js';
   import { RoomClient, renderScoreboard, leaderboardTable, resultsList } from './js/room.js';
+  import { play as sound } from './js/sound.js';
 
   const room = new RoomClient(onRoom);
-  mountTopbar('play.html', { chartTarget: () => room.target });
+  mountTopbar('play.html', { chartTarget: () => room.target, sound: true });
 
   // ---------- small storage helpers (never throw) ----------
   const ss = {
@@ -168,6 +169,7 @@
   }
 
   function onWrong(msg) {
+    sound('wrong');
     toast(`You signed ${msg.signed}. The letter is ${msg.target}.`);
     const panel = $('#panel');
     panel.classList.remove('shake'); void panel.offsetWidth; panel.classList.add('shake');
@@ -176,11 +178,14 @@
   // ---------- room rendering ----------
   function onRoom(msg) {
     if (msg.type === 'player_correct') {
+      if (msg.name === me) sound('correct');
       if (msg.name === me) popup(`Correct! <small>+${msg.points}${msg.first ? ' · first! ⚡' : ''} · ${(msg.ms / 1000).toFixed(1)} s</small>`);
       $('#feed').prepend(h('li', {}, `✓ ${msg.name} ${(msg.ms / 1000).toFixed(1)} s (+${msg.points})`));
       while ($('#feed').children.length > 4) $('#feed').lastChild.remove();
     }
-    if (msg.type === 'round_start') $('#feed').replaceChildren();
+    if (msg.type === 'round_start') { $('#feed').replaceChildren(); sound('start'); lastTick = null; }
+    if (msg.type === 'match_end') sound('end');
+    if (msg.type === 'match_start') lastTick = null;
     render();
   }
 
@@ -241,7 +246,8 @@
     }
   }
 
-  // countdown animation
+  // countdown animation (+ ticks in the last 3 seconds)
+  let lastTick = null;
   function frame() {
     requestAnimationFrame(frame);
     if (!inRoom) return;
@@ -252,6 +258,12 @@
       bar.classList.toggle('low', room.phase === 'round' && left < 3);
     }
     if (secs) secs.textContent = `${Math.ceil(left)} s`;
+    const whole = Math.ceil(left);
+    if ((room.phase === 'round' || room.phase === 'starting') && whole <= 3 && whole > 0 && whole !== lastTick) {
+      lastTick = whole;
+      const mine = room.player(me);
+      if (room.phase === 'starting' || !(mine && mine.answered)) sound('tick');
+    }
     if (count) count.textContent = String(Math.max(1, Math.ceil(left)));
   }
   requestAnimationFrame(frame);

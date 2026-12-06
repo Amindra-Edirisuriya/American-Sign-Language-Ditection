@@ -2,17 +2,26 @@
 import { CAMERA_HELP, h, scoreFraction } from './common.js';
 import { HandCamera, preloadLandmarker } from './camera.js';
 import { openChart } from './chart.js';
+import { soundOn, setSound, play } from './sound.js';
 
 const PAGES = [['index.html', 'Home'], ['learn.html', 'Learn'], ['play.html', 'Play'], ['talk.html', 'Talk'],
                ['practice.html', 'Practice'], ['chart.html', 'Chart']];
 
-export function mountTopbar(active, { chartTarget = null } = {}) {
+export function mountTopbar(active, { chartTarget = null, sound = false } = {}) {
+  const soundBtn = sound ? h('button', { class: 'btn secondary chart-btn sound-btn', 'aria-pressed': String(soundOn()),
+    title: 'Sounds on/off', onclick: () => {
+      setSound(!soundOn());
+      soundBtn.textContent = soundOn() ? '🔊' : '🔇';
+      soundBtn.setAttribute('aria-pressed', String(soundOn()));
+      play('confirm');
+    } }, soundOn() ? '🔊' : '🔇') : null;
   const bar = h('header', { class: 'topbar' },
     h('a', { class: 'brand', href: 'index.html' }, h('span', { class: 'logo', 'aria-hidden': 'true' }, '✋'), 'Sign Arena'),
     h('nav', {}, PAGES.map(([href, name]) =>
       h('a', { href, 'aria-current': href === active ? 'page' : null }, name))),
     h('button', { class: 'btn secondary chart-btn', title: 'Show all handshapes',
-                  onclick: () => openChart(chartTarget ? chartTarget() : null) }, '📖 Sign chart'));
+                  onclick: () => openChart(chartTarget ? chartTarget() : null) }, '📖 Sign chart'),
+    soundBtn);
   document.body.prepend(bar);
   return bar;
 }

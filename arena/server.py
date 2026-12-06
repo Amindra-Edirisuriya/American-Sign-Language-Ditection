@@ -74,9 +74,10 @@ class SoloSession:
 class TalkSession(SoloSession):
     """Confirmed signs drive a TalkBuilder; the page renders the returned talk_state."""
 
-    def __init__(self, app_state, mode='talk', target=None):
+    def __init__(self, app_state, mode='talk', target=None, restore=None):
         super().__init__(app_state, mode, None)
         self.builder = TalkBuilder()
+        self.builder.restore(restore)
 
     def start_messages(self):
         return [self.started(), self.builder.state()]
@@ -107,7 +108,9 @@ class LearnSession(SoloSession):
 SESSION_TYPES = {'talk': TalkSession, 'learn': LearnSession}
 
 
-def make_solo(app_state, mode, target=None):
+def make_solo(app_state, mode, target=None, restore=None):
+    if mode == 'talk':
+        return TalkSession(app_state, mode, target, restore)
     return SESSION_TYPES.get(mode, SoloSession)(app_state, mode, target)
 
 
@@ -204,6 +207,16 @@ def create_app(service=None, clock=time.monotonic, max_fps=20, recognizer_config
         finally:
             await conn.close()
 
+    @app.middleware('http')
+    async def revalidate_code(request, call_next):
+        # Pages, scripts and styles: always revalidate, so an updated server never runs with
+        # stale JavaScript from the browser cache. Reference images may be cached normally.
+        response = await call_next(request)
+        path = request.url.path
+        if path == '/' or path.endswith(('.html', '.js', '.css')) or path.startswith('/api/'):
+            response.headers['Cache-Control'] = 'no-cache'
+        return response
+
     app.mount('/', StaticFiles(directory=STATIC, html=True), name='static')
     return app
 
@@ -265,7 +278,7 @@ class Connection:
             await self.send({'type': 'pong', 't': msg.get('t')})
         elif kind == 'solo_start':
             await self.leave_room(explicit=True)
-            self.solo = make_solo(self.app.state, msg.get('mode', 'practice'), msg.get('target'))
+            self.solo = make_solo(self.app.state, msg.get('mode', 'practice'), msg.get('target'), msg.get('restore'))
             for out in self.solo.start_messages():
                 await self.send(out)
         elif kind == 'frame':

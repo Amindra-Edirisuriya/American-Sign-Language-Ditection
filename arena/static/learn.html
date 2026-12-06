@@ -19,7 +19,7 @@
         <p class="muted small" style="margin:.4rem 0 0">How strongly the model sees the target letter right now. It is a hint, not a grade.</p>
       </div>
     </div>
-    <div class="card">
+    <div class="card learn-side">
       <div class="learn-target">
         <div class="big-label" id="target">–</div>
         <img id="ref" alt="Reference handshape" src="refs/A.png">
@@ -56,10 +56,11 @@
   import { mountTopbar, setupStage, STATE_TEXT } from './js/ui.js';
   import { ArenaSocket } from './js/ws.js';
   import { getInfo, $, h, refUrl } from './js/common.js';
+  import { play as sound } from './js/sound.js';
   import { loadProgress, saveProgress, resetProgress, record, entry, weakestTried, nextWeakest } from './js/progress.js';
 
   let target = null;
-  mountTopbar('learn.html', { chartTarget: () => target });
+  mountTopbar('learn.html', { chartTarget: () => target, sound: true });
   const info = await getInfo();
   const NEED = info.learned_after || 3;
   const letters = info.letters;
@@ -132,6 +133,7 @@
     const before = entry(progress, target).learned;
     const e = record(progress, target, r.correct, NEED);
     saveProgress(progress);
+    sound(r.correct ? (e.learned && !before ? 'end' : 'correct') : 'wrong');
     if (r.correct && e.learned && !before) {
       feedback(`🎉 <b>${target}</b> learned! Press <b>Next weakest</b> for a new letter.`, 'good');
     } else if (r.correct) {

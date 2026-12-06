@@ -80,3 +80,15 @@ def test_word_length_is_capped():
     b = TalkBuilder()
     spell(b, 'A' * (MAX_WORD + 10))
     assert len(b.word) == MAX_WORD
+
+
+def test_restore_after_reconnect_ignores_invalid_parts():
+    b = TalkBuilder()
+    b.restore({'word': 'HEL', 'sentence': 'HI THERE', 'history': ['A', 'B', 'C', 'D', 'E', 'F', '<script>']})
+    s = b.state()
+    assert s['word'] == 'HEL' and s['sentence'] == 'HI THERE' and s['history'] == ['B', 'C', 'D', 'E', 'F']
+    b = TalkBuilder()
+    b.restore({'word': 'x<y', 'sentence': 'A' * 400, 'history': 'nope'})
+    assert b.state()['word'] == '' and b.state()['sentence'] == '' and b.state()['history'] == []
+    b.restore(None)
+    assert b.state()['word'] == ''
