@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .recognizer import Recognizer, RecognizerConfig
+from .talk import TalkBuilder
 
 STATIC = Path(__file__).resolve().parent / 'static'
 MAX_MESSAGE = 8192          # bytes; a frame is about 1.3 kB
@@ -47,8 +48,11 @@ class SoloSession:
     def started(self):
         return {'type': 'solo_start', 'mode': self.mode, 'target': self.recognizer.target}
 
+    def start_messages(self):
+        return [self.started()]
+
     def on_prediction(self, pred):
-        """Extra messages produced by a prediction (talk/learn hook in later phases)."""
+        """Extra messages produced by a prediction (none for practice)."""
         return []
 
     def on_message(self, msg):
@@ -57,6 +61,37 @@ class SoloSession:
             self.set_target(msg.get('target'))
             return [self.started()]
         raise ProtocolError(f'unknown message type {kind!r}')
+
+
+class TalkSession(SoloSession):
+    """Confirmed signs drive a TalkBuilder; the page renders the returned talk_state."""
+
+    def __init__(self, app_state, mode='talk', target=None):
+        super().__init__(app_state, mode, None)
+        self.builder = TalkBuilder()
+
+    def start_messages(self):
+        return [self.started(), self.builder.state()]
+
+    def on_prediction(self, pred):
+        if pred['confirmed']:
+            return [self.builder.sign(pred['confirmed'])]
+        return []
+
+    def on_message(self, msg):
+        if msg.get('type') == 'talk_action':
+            try:
+                return [self.builder.action(msg.get('action'))]
+            except ValueError as exc:
+                raise ProtocolError(str(exc)) from None
+        return super().on_message(msg)
+
+
+SESSION_TYPES = {'talk': TalkSession}
+
+
+def make_solo(app_state, mode, target=None):
+    return SESSION_TYPES.get(mode, SoloSession)(app_state, mode, target)
 
 
 def create_app(service=None, clock=time.monotonic, max_fps=20, recognizer_config=None):
@@ -130,8 +165,9 @@ class Connection:
         if kind == 'ping':
             await self.send({'type': 'pong', 't': msg.get('t')})
         elif kind == 'solo_start':
-            self.solo = SoloSession(self.app.state, msg.get('mode', 'practice'), msg.get('target'))
-            await self.send(self.solo.started())
+            self.solo = make_solo(self.app.state, msg.get('mode', 'practice'), msg.get('target'))
+            for out in self.solo.start_messages():
+                await self.send(out)
         elif kind == 'frame':
             await self.frame(msg.get('lm'))
         elif self.solo is not None:

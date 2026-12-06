@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk · Sign Arena</title>
+<link rel="stylesheet" href="css/arena.css">
+</head>
+<body>
+<main>
+  <h1>Talk</h1>
+  <p class="muted">Fingerspell a word letter by letter. Sign <b>Confirm</b> to add it to the sentence,
+    <b>Space</b> for a space, and <b>Speak</b> to have your browser say the sentence out loud.
+    Lower your hand briefly to repeat a letter (for example the two Ls in HELLO).</p>
+  <div class="layout-2">
+    <div>
+      <div class="stage" id="stage"></div>
+      <div class="control-legend" id="legend"></div>
+    </div>
+    <div class="card">
+      <div class="live-mini">
+        <span class="badge" id="state">Waiting</span>
+        <span class="letter" id="live"></span>
+        <span class="badge" id="conn" style="margin-left:auto"><span class="dot"></span> connecting</span>
+      </div>
+      <div class="muted small">Current word</div>
+      <div class="talk-word" id="word" aria-live="polite"><span class="caret"></span></div>
+      <div class="muted small" style="margin-top:.8rem">Sentence</div>
+      <div class="talk-sentence" id="sentence" aria-live="polite"></div>
+      <div class="btn-row">
+        <button class="btn secondary" data-action="backspace" title="Backspace key">⌫ Backspace</button>
+        <button class="btn secondary" data-action="space">␣ Space</button>
+        <button class="btn secondary" data-action="confirm" title="Enter key">✓ Add word</button>
+        <button class="btn secondary" data-action="clear">Clear</button>
+        <button class="btn talk" data-action="speak">🔊 Speak</button>
+      </div>
+      <h3 style="margin-top:1.4rem">Spoken</h3>
+      <ul class="history" id="history"><li class="muted"><span>Nothing spoken yet</span></li></ul>
+      <details class="help" style="margin-top:1rem">
+        <summary>Voice settings</summary>
+        <div class="settings" style="margin-top:.6rem">
+          <label>Voice <select id="voice"></select></label>
+          <label>Speed <input type="range" id="rate" min="0.6" max="1.4" step="0.1" value="1"></label>
+          <label><input type="checkbox" id="mute"> Mute</label>
+        </div>
+        <p class="muted small" id="tts-note" style="margin:.6rem 0 0"></p>
+      </details>
+    </div>
+  </div>
+</main>
+<script type="module">
+  import { mountTopbar, setupStage, STATE_TEXT } from './js/ui.js';
+  import { ArenaSocket } from './js/ws.js';
+  import { $, h, refUrl } from './js/common.js';
+
+  let current = null;
+  mountTopbar('talk.html', { chartTarget: () => current });
+
+  // control-sign legend
+  const legend = $('#legend');
+  for (const [label, text] of [['Space', 'adds a space'], ['Confirm', 'adds the word'], ['Speak', 'says the sentence']]) {
+    legend.append(h('div', { class: 'sign-tile' }, h('img', { src: refUrl(label), alt: `${label} sign` }),
+      h('div', { class: 'name' }, label), h('div', { class: 'what' }, text)));
+  }
+
+  // ---- speech (browser only) ----
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('arena.talk.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('arena.talk.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+  };
+  const tts = window.speechSynthesis;
+  $('#mute').checked = store.get('mute', false);
+  $('#rate').value = store.get('rate', 1);
+  $('#mute').onchange = () => store.set('mute', $('#mute').checked);
+  $('#rate').onchange = () => store.set('rate', Number($('#rate').value));
+  function loadVoices() {
+    if (!tts) return;
+    const voices = tts.getVoices().filter(v => /^en/i.test(v.lang));
+    const saved = store.get('voice', null);
+    $('#voice').replaceChildren(h('option', { value: '' }, 'Default'),
+      ...voices.map(v => h('option', { value: v.name, selected: v.name === saved }, `${v.name} (${v.lang})`)));
+  }
+  if (tts) { loadVoices(); tts.onvoiceschanged = loadVoices; }
+  else $('#tts-note').textContent = 'This browser has no speech synthesis; sentences are shown but not spoken.';
+  $('#voice').onchange = () => store.set('voice', $('#voice').value || null);
+
+  function say(text) {
+    if (!tts || !text || $('#mute').checked) return;
+    tts.cancel();
+    const u = new SpeechSynthesisUtterance(text.toLowerCase());   // lower case: read as words, not acronyms
+    const v = tts.getVoices().find(v => v.name === $('#voice').value);
+    if (v) u.voice = v;
+    u.rate = Number($('#rate').value) || 1;
+    tts.speak(u);
+  }
+
+  // ---- rendering ----
+  function render(s) {
+    const word = $('#word');
+    word.replaceChildren(document.createTextNode(s.word), h('span', { class: 'caret' }));
+    if (s.last && s.last.startsWith('letter:')) { word.classList.remove('flash'); void word.offsetWidth; word.classList.add('flash'); }
+    $('#sentence').textContent = s.sentence;
+    const hist = $('#history');
+    hist.replaceChildren(...(s.history.length ? [...s.history].reverse().map(t =>
+      h('li', {}, h('span', {}, t), h('button', { class: 'btn ghost', title: 'Say again', onclick: () => say(t) }, '🔊')))
+      : [h('li', { class: 'muted' }, h('span', {}, 'Nothing spoken yet'))]));
+    if (s.speak_now) say(s.speak_now);
+  }
+
+  const sock = new ArenaSocket({
+    onOpen: () => sock.send({ type: 'solo_start', mode: 'talk' }),
+    onStatus: st => {
+      const el = $('#conn');
+      el.className = 'badge ' + (st === 'open' ? 'good' : 'warn');
+      el.innerHTML = `<span class="dot"></span> ${st === 'open' ? 'connected' : st}`;
+    },
+    onMessage: msg => {
+      if (msg.type === 'talk_state') render(msg);
+      else if (msg.type === 'prediction') {
+        const [text, cls] = STATE_TEXT[msg.state] || [msg.state, ''];
+        $('#state').textContent = text;
+        $('#state').className = 'badge ' + cls;
+        current = msg.stable || null;
+        $('#live').textContent = msg.state === 'NO_HAND' || msg.state === 'UNSURE' ? '' : (msg.stable || '');
+        stage.ring.update(msg.hold, msg.state, msg.stable);
+      } else if (msg.type === 'error') console.warn(msg.message);
+    },
+  });
+  // Note: reconnecting starts a fresh talk session on the server (the text is not kept).
+  const stage = setupStage($('#stage'), { onFrame: lm => sock.send({ type: 'frame', lm }) });
+
+  const act = action => sock.send({ type: 'talk_action', action });
+  document.querySelectorAll('[data-action]').forEach(b => b.addEventListener('click', () => act(b.dataset.action)));
+  document.addEventListener('keydown', ev => {
+    if (ev.target.closest('input, select, textarea, button, summary')) return;
+    if (ev.key === 'Backspace') { ev.preventDefault(); act('backspace'); }
+    else if (ev.key === 'Enter') { ev.preventDefault(); act('confirm'); }
+  });
+</script>
+</body>
+</html>
