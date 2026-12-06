@@ -42,9 +42,16 @@
       "macro_f1": 0.9649040886743059,
       "errors": 393,
       "predict_seconds": 1.6321699999971315
+    },
+    "test": {
+      "samples": 12406,
+      "accuracy_pct": 99.60502982427857,
+      "macro_f1": 0.9967652298523567,
+      "errors": 49,
+      "predict_seconds": 1.6419590000296012
     }
   },
-  "test_opened": false,
+  "test_opened": true,
   "estimator_params": {
     "C": 1000,
     "break_ties": false,
@@ -69,5 +76,22 @@
     "joblib": "1.5.3",
     "threadpoolctl": "3.6.0"
   },
-  "python": "3.12.5"
+  "python": "3.12.5",
+  "timestamp_status_scores": [
+    {
+      "group": "timestamped_sessions",
+      "samples": 6849,
+      "errors": 49,
+      "accuracy_pct": 99.28456709008614
+    },
+    {
+      "group": "no_timestamp",
+      "samples": 5557,
+      "errors": 0,
+      "accuracy_pct": 100.0
+    }
+  ],
+  "train_test_gap_pp": 0.3949701757214257,
+  "test_macro_f1": 0.9967652298523567,
+  "test_weighted_f1": 0.9960361434487639
 }
