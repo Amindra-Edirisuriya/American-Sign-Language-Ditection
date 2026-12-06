@@ -61,3 +61,43 @@ which the page turns into a "model confidence" bar. Each CONFIRMED sign while a 
 
 `tip` is set only for the known confusions M/N, K/N, U/X, E/B. Progress (attempts, successes,
 learned after 3 successes) is kept by the browser in localStorage, not on the server.
+
+## Play: Sign Race rooms
+
+The server (`arena/game.py`) is authoritative for timing and scoring. Times (`starts_at`,
+`started_at`, `ends_at`, `next_at`) are in the server's clock; every timed message also carries
+`server_now`, so a client computes `remaining = ends_at - server_now` on arrival and counts down locally.
+
+### Client → server
+
+| Message | Who | Notes |
+|---|---|---|
+| `{"type":"create_room","name":"Ana"}` | anyone | Creates a room with a 4-letter code; the creator is host and a player. |
+| `{"type":"join_room","code":"KRFU","name":"Ben","token":"…"?}` | anyone | Max 8 players, names unique (case-insensitive), 1–16 characters. Rejoining with the same name works while that player is away (≤ 30 s); `token` (from `room_joined`) also takes over a seat that is still open in another tab. A failed join leaves you where you were. |
+| `{"type":"watch_room","code":"KRFU"}` | board | Read-only viewer; receives every room broadcast, sends no frames. |
+| `{"type":"start_match"}` | host | From the lobby or after a match (Play again: scores reset, new letters). |
+| `{"type":"leave_room"}` | player | Leaves at once (no reconnect seat). Reply `{"type":"left_room"}`. |
+| `{"type":"frame","lm":[…]}` | player | As in solo mode; the reply is a `prediction` for the sender only, with `target` = current round letter. |
+
+### Server → client
+
+| Message | To | Notes |
+|---|---|---|
+| `room_joined {code, name, token, host, created}` | joiner | Keep `token` (sessionStorage) to reclaim the seat after a reload. |
+| `watching {code}` | viewer | Followed by `room_state`, `leaderboard` (if rounds were played) and the current `round_start`. |
+| `room_state {code, host, phase, round, rounds, max_players, players:[{name, connected, points, answered, host}]}` | room | Sent on every join/leave/host change/start/end. `phase`: `lobby`·`starting`·`round`·`break`·`ended`. |
+| `match_start {rounds, starts_at, round_seconds, server_now}` | room | 3 s get-ready countdown before round 1. |
+| `round_start {round, rounds, target, started_at, ends_at, server_now, answered}` | room | Same target for everyone (seeded sequence, no immediate repeats, no J or control signs). Also sent to a player who (re)joins mid-round. |
+| `player_correct {name, ms, points, first, total}` | room | `points` = 100 + speed bonus (100 × (1 − t/10 s)) + 50 if first. |
+| `answer {correct:false, signed, target}` | that player | A wrong confirmation: counted, never subtracted. |
+| `round_end {round, rounds, target, results:[{name, correct, ms, points, first}], leaderboard, next_at, server_now, last}` | room | When every connected player is correct, or after 10 s. 3 s break follows. |
+| `match_end {leaderboard, rounds}` | room | Final standings. |
+| `leaderboard {leaderboard}` | viewer | Snapshot when a board connects mid-match. |
+
+Leaderboard rows: `{rank, name, points, correct, wrong, rounds, accuracy, avg_ms, connected}`;
+`accuracy` = correct / (correct + wrong) or `null`, `avg_ms` = mean reaction time of correct rounds or `null`.
+Sorted by points, then correct rounds, then faster average.
+
+Disconnects: the player is marked `connected:false` at once (they no longer block an early round end)
+and, if host, the next player in join order becomes host. Rejoining by name within 30 s restores the
+score; after that the player is removed. Rooms with nobody connected for 30 s are deleted.
