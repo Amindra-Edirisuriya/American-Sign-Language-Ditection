@@ -29,7 +29,7 @@
 <script type="module">
   import { mountTopbar, setupStage, top3View, STATE_TEXT } from './js/ui.js';
   import { ArenaSocket } from './js/ws.js';
-  import { getInfo, $ } from './js/common.js';
+  import { getInfo, $, setLabel } from './js/common.js';
 
   let current = null;
   mountTopbar('practice.html', { chartTarget: () => current });
@@ -57,7 +57,7 @@
       $('#state').className = 'badge ' + cls;
       current = msg.stable || (msg.top3[0] && msg.top3[0].label) || null;
       const idle = msg.state === 'NO_HAND';
-      $('#label').textContent = idle ? '✋' : (msg.stable || msg.top3[0].label);
+      setLabel($('#label'), idle ? '✋' : (msg.stable || msg.top3[0].label));
       $('#label').classList.toggle('idle', idle);
       top3.update(msg.top3);
       stage.ring.update(msg.hold, msg.state, msg.stable);

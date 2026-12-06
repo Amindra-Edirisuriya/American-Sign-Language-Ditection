@@ -286,3 +286,22 @@ body.board .field input { background: #0d1020; color: #fff; border-color: #262b4
   .stage .overlay p { font-size: .95rem; }
   body.board .room-code { letter-spacing: .08em; }
 }
+
+/* long labels and long text stay inside their boxes */
+.big-label { max-width: 100%; overflow-wrap: anywhere; }
+.big-label.long { font-size: clamp(2.4rem, 7vw, 3.8rem); line-height: 1.1; margin: 1rem 0 .6rem; }
+.own-pred, .live-mini { flex-wrap: wrap; }
+.own-pred .letter.long, .live-mini .letter.long { font-size: 1.25rem; }
+.talk-word { overflow-wrap: anywhere; }
+.talk-word.mid { font-size: clamp(1.9rem, 5vw, 3rem); }
+.talk-word.long { font-size: clamp(1.4rem, 3.6vw, 2.1rem); letter-spacing: .03em; }
+.talk-sentence { overflow-wrap: anywhere; }
+.history li span { min-width: 0; overflow-wrap: anywhere; }
+.history li .btn { flex: none; }
+.score-row { grid-template-columns: 1.6rem minmax(0, 1fr) 1.4rem auto; }
+.score-row .who { display: flex; align-items: center; min-width: 0; }
+.score-row .who .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.score-row .who .tag-host, .score-row .who .tag-away { flex: none; }
+.notice, .round-results .who, .leaderboard td, .chip, .feedback { overflow-wrap: anywhere; }
+.round-results li { grid-template-columns: minmax(0, 1fr) auto 4rem; }
+.leaderboard { table-layout: auto; }

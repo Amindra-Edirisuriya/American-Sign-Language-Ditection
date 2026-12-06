@@ -70,7 +70,7 @@ export function renderScoreboard(el, room, { me = null, showAnswered = true } = 
       class: 'score-row' + (p.name === me ? ' me' : '') + (p.connected ? '' : ' away') +
              (showAnswered && room.phase === 'round' && p.answered ? ' answered' : '') },
     h('span', { class: 'rank' }, String(i + 1)),
-    h('span', { class: 'who' }, p.name, p.host ? h('span', { class: 'tag-host', title: 'Host' }, '★') : null,
+    h('span', { class: 'who', title: p.name }, h('span', { class: 'name' }, p.name), p.host ? h('span', { class: 'tag-host', title: 'Host' }, '★') : null,
       p.connected ? null : h('span', { class: 'tag-away' }, 'away')),
     h('span', { class: 'tick', 'aria-label': p.answered ? 'answered' : '' },
       showAnswered && room.phase === 'round' && p.answered ? '✓' : ''),

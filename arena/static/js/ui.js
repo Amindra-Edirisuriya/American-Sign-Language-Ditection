@@ -41,7 +41,8 @@ export function holdRing() {
     update(hold, state, label) {
       fill.setAttribute('stroke-dashoffset', String(c * (1 - (hold || 0))));
       svg.classList.toggle('locked', state === 'CONFIRMED' || state === 'LOCKED');
-      text.textContent = state === 'NO_HAND' || state === 'UNSURE' ? '' : (label || '').slice(0, 2);
+      const short = { Space: '␣', Confirm: '✓', Speak: '🔊' };
+      text.textContent = state === 'NO_HAND' || state === 'UNSURE' ? '' : (short[label] || (label || '').slice(0, 2));
     },
   };
 }
