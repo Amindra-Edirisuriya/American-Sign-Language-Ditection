@@ -34,3 +34,16 @@ JSON object with a `"type"`. The browser sends only hand landmarks, never video.
 |---|---|---|
 | client → server | `{"type":"solo_start","mode":"practice"\|"learn"\|"talk","target":"B"?}` | Starts (or restarts) a solo session. Reply: `{"type":"solo_start","mode":…,"target":…}` |
 | client → server | `{"type":"set_target","target":"B"\|null}` | Change the target letter. Reply: `solo_start`. |
+
+## Talk (solo mode `talk`)
+
+After `solo_start {"mode":"talk"}` the server replies with `solo_start` and then a `talk_state`.
+Every CONFIRMED sign is applied server-side (letters append; `Space`, `Confirm`, `Speak` act as commands)
+and a `talk_state` follows the `prediction` that confirmed it.
+
+| Direction | Message | Notes |
+|---|---|---|
+| client → server | `{"type":"talk_action","action":"backspace"\|"clear"\|"speak"\|"space"\|"confirm"}` | On-screen buttons. Reply: `talk_state`. |
+| server → client | `{"type":"talk_state","word":"HEL","sentence":"HI","history":["…"],"speak_now":null\|"HI BOB","last":"letter:L"}` | `speak_now` is set once, when Speak fires; the browser speaks it with `speechSynthesis`. `history` = last 5 spoken sentences, oldest first. |
+
+Speak commits an unfinished word first. Backspace on an empty word reopens the last sentence word.
