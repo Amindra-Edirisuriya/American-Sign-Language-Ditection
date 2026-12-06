@@ -47,3 +47,17 @@ and a `talk_state` follows the `prediction` that confirmed it.
 | server → client | `{"type":"talk_state","word":"HEL","sentence":"HI","history":["…"],"speak_now":null\|"HI BOB","last":"letter:L"}` | `speak_now` is set once, when Speak fires; the browser speaks it with `speechSynthesis`. `history` = last 5 spoken sentences, oldest first. |
 
 Speak commits an unfinished word first. Backspace on an empty word reopens the last sentence word.
+
+## Learn (solo mode `learn`)
+
+Start with `solo_start {"mode":"learn","target":"B"}` and change letters with `set_target`
+(this also resets the hold streak). Every `prediction` carries `target_rank` and `target_margin`,
+which the page turns into a "model confidence" bar. Each CONFIRMED sign while a target is set is followed by:
+
+```json
+{"type":"learn_result","target":"M","signed":"N","correct":false,
+ "tip":"M tucks the thumb under three fingers (index, middle, ring); N tucks it under only two."}
+```
+
+`tip` is set only for the known confusions M/N, K/N, U/X, E/B. Progress (attempts, successes,
+learned after 3 successes) is kept by the browser in localStorage, not on the server.

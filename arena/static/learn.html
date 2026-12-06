@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn · Sign Arena</title>
+<link rel="stylesheet" href="css/arena.css">
+</head>
+<body>
+<main>
+  <h1>Learn</h1>
+  <p class="muted">Copy the handshape and hold it until the ring fills. Three correct attempts and the letter is learned.</p>
+  <div class="layout-2">
+    <div>
+      <div class="stage" id="stage"></div>
+      <div class="card match">
+        <div class="head"><span>Model confidence for <span id="m-target">–</span></span><span id="m-rank" class="muted"></span></div>
+        <div class="bar" id="m-bar"><span></span></div>
+        <p class="muted small" style="margin:.4rem 0 0">How strongly the model sees the target letter right now. It is a hint, not a grade.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="learn-target">
+        <div class="big-label" id="target">–</div>
+        <img id="ref" alt="Reference handshape" src="refs/A.png">
+      </div>
+      <div style="margin-top:.8rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap">
+        <span class="pips" id="pips" aria-label="correct attempts"></span>
+        <span class="small muted" id="count"></span>
+        <span class="badge" id="state" style="margin-left:auto">Waiting</span>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite">Pick a letter below or press <b>Next weakest</b>.</div>
+      <div class="btn-row" style="margin-top:.9rem">
+        <button class="btn learn" id="next">Next weakest →</button>
+      </div>
+      <p class="muted small" id="motion-note" style="margin-top:.6rem"></p>
+    </div>
+  </div>
+
+  <section class="card" style="margin-top:1.2rem">
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+      <h2 style="margin:0">Your progress</h2>
+      <span class="badge" id="conn" style="margin-left:auto"><span class="dot"></span> connecting</span>
+      <button class="btn secondary" id="reset">Reset progress</button>
+    </div>
+    <div class="stats-row">
+      <span class="stat"><b id="learned-count">0</b> <span class="muted">/ 24 learned</span></span>
+      <span class="stat"><span class="muted">Needs practice:</span> <b id="weakest">–</b></span>
+    </div>
+    <div class="letter-grid" id="grid"></div>
+    <p class="muted small" style="margin:.8rem 0 0">Progress is saved in this browser only. J is a motion letter: the model sees
+      single frames, so J is unreliable and not counted in the total.</p>
+  </section>
+</main>
+<script type="module">
+  import { mountTopbar, setupStage, STATE_TEXT } from './js/ui.js';
+  import { ArenaSocket } from './js/ws.js';
+  import { getInfo, $, h, refUrl } from './js/common.js';
+  import { loadProgress, saveProgress, resetProgress, record, entry, weakestTried, nextWeakest } from './js/progress.js';
+
+  let target = null;
+  mountTopbar('learn.html', { chartTarget: () => target });
+  const info = await getInfo();
+  const NEED = info.learned_after || 3;
+  const letters = info.letters;
+  const counted = letters.filter(l => !info.motion_letters.includes(l));
+  let progress = loadProgress();
+
+  // ---------- letter grid ----------
+  const buttons = {};
+  for (const l of letters) {
+    const motion = info.motion_letters.includes(l);
+    buttons[l] = h('button', { class: 'letter-btn', title: motion ? 'Motion letter, unreliable' : `Practise ${l}`,
+                               onclick: () => choose(l) },
+      l, h('span', { class: 'mini' }), motion ? h('span', { class: 'tag' }, 'motion') : null);
+    $('#grid').append(buttons[l]);
+  }
+
+  function renderProgress() {
+    for (const l of letters) {
+      const e = entry(progress, l), b = buttons[l];
+      b.classList.toggle('learned', e.learned);
+      b.classList.toggle('current', l === target);
+      b.querySelector('.mini').replaceChildren(...Array.from({ length: NEED }, (_, i) =>
+        h('i', { class: i < Math.min(e.successes, NEED) ? 'on' : '' })));
+    }
+    $('#learned-count').textContent = counted.filter(l => entry(progress, l).learned).length;
+    $('#learned-count').nextElementSibling.textContent = `/ ${counted.length} learned`;
+    const weak = weakestTried(progress, letters);
+    $('#weakest').textContent = weak.length ? weak.join('  ') : 'try a few letters first';
+    if (target) {
+      const e = entry(progress, target);
+      $('#pips').replaceChildren(...Array.from({ length: NEED }, (_, i) => h('i', { class: i < Math.min(e.successes, NEED) ? 'on' : '' })));
+      $('#count').textContent = `${Math.min(e.successes, NEED)}/${NEED} correct · ${e.attempts} attempt${e.attempts === 1 ? '' : 's'}` +
+        (e.learned ? ' · learned ✓' : '');
+    }
+  }
+
+  function feedback(html, cls = '') { const f = $('#feedback'); f.className = 'feedback ' + cls; f.innerHTML = html; }
+
+  function choose(l) {
+    target = l;
+    $('#target').textContent = l;
+    $('#m-target').textContent = l;
+    $('#ref').src = refUrl(l);
+    $('#ref').alt = `Reference handshape for ${l}`;
+    $('#motion-note').textContent = info.motion_letters.includes(l)
+      ? 'J is signed with a movement (draw a J with the little finger). The model only sees still frames, so it may not recognise it.' : '';
+    feedback(`Copy the shape for <b>${l}</b> and hold it still until the ring fills.`);
+    setBar(null);
+    renderProgress();
+    sock.send({ type: 'set_target', target: l });
+  }
+
+  // ---------- model-confidence bar (from target rank and margin) ----------
+  const posSpan = info.kind === 'prob' ? 0.3 : 1.0, negSpan = info.kind === 'prob' ? 0.6 : 6.0;
+  function setBar(msg) {
+    const bar = $('#m-bar'), fill = bar.firstElementChild;
+    if (!msg || msg.target_rank === null || msg.state === 'NO_HAND') {
+      fill.style.width = '0'; $('#m-rank').textContent = msg && msg.state === 'NO_HAND' ? 'no hand' : ''; return;
+    }
+    const m = msg.target_margin;
+    const f = m >= 0 ? 0.6 + 0.4 * Math.min(1, m / posSpan) : 0.6 * Math.max(0, 1 + m / negSpan);
+    fill.style.width = `${Math.round(100 * f)}%`;
+    bar.className = 'bar ' + (msg.target_rank === 1 && m >= info.margin_threshold ? 'good' : msg.target_rank <= 3 ? 'warn' : '');
+    $('#m-rank').textContent = msg.target_rank === 1 ? 'top guess' : `#${msg.target_rank} of ${info.classes.length}`;
+  }
+
+  // ---------- results ----------
+  function onResult(r) {
+    if (r.target !== target) return;
+    const before = entry(progress, target).learned;
+    const e = record(progress, target, r.correct, NEED);
+    saveProgress(progress);
+    if (r.correct && e.learned && !before) {
+      feedback(`🎉 <b>${target}</b> learned! Press <b>Next weakest</b> for a new letter.`, 'good');
+    } else if (r.correct) {
+      const left = Math.max(0, NEED - e.successes);
+      feedback(left ? `✅ Correct! ${left} more to go. Lower your hand, then sign <b>${target}</b> again.`
+                    : `✅ Correct again! Lower your hand to repeat, or try another letter.`, 'good');
+    } else {
+      feedback(`You signed <b>${r.signed}</b>, not ${target}. Compare with the picture and try again.` +
+        (r.tip ? `<div class="tip">💡 ${r.tip}</div>` : ''), 'bad');
+    }
+    renderProgress();
+  }
+
+  const sock = new ArenaSocket({
+    onOpen: () => sock.send({ type: 'solo_start', mode: 'learn', target }),
+    onStatus: st => {
+      const el = $('#conn');
+      el.className = 'badge ' + (st === 'open' ? 'good' : 'warn');
+      el.innerHTML = `<span class="dot"></span> ${st === 'open' ? 'connected' : st}`;
+    },
+    onMessage: msg => {
+      if (msg.type === 'prediction') {
+        const [text, cls] = STATE_TEXT[msg.state] || [msg.state, ''];
+        $('#state').textContent = msg.state === 'HOLDING' && msg.stable ? `Holding ${msg.stable}…` : text;
+        $('#state').className = 'badge ' + cls;
+        stage.ring.update(msg.hold, msg.state, msg.stable);
+        setBar(msg);
+      } else if (msg.type === 'learn_result') onResult(msg);
+    },
+  });
+  const stage = setupStage($('#stage'), { onFrame: lm => sock.send({ type: 'frame', lm }) });
+
+  $('#next').onclick = () => choose(nextWeakest(progress, letters, target));
+  $('#reset').onclick = () => {
+    if (!confirm('Reset all Learn progress on this device?')) return;
+    progress = resetProgress();
+    renderProgress();
+    feedback('Progress reset. Pick a letter or press <b>Next weakest</b>.');
+  };
+  choose(nextWeakest(progress, letters, null));
+</script>
+</body>
+</html>

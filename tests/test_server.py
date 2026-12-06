@@ -15,7 +15,7 @@ def test_info_and_static_pages(client):
     info = client.get('/api/info').json()
     assert info['model'] == 'svm' and len(info['classes']) == 28
     assert 'J' in info['letters'] and info['control_signs'] == ['Space', 'Speak', 'Confirm']
-    for page in ('/', '/practice.html', '/chart.html', '/talk.html', '/css/arena.css', '/js/camera.js', '/refs/A.png'):
+    for page in ('/', '/practice.html', '/chart.html', '/talk.html', '/learn.html', '/js/progress.js', '/css/arena.css', '/js/camera.js', '/refs/A.png'):
         assert client.get(page).status_code == 200, page
 
 
