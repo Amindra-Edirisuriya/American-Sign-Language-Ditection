@@ -20,3 +20,5 @@ venv/
 # Model files
 models/*.pkl
 models/*.joblib
+hand_landmarker.task
+my_samples/
