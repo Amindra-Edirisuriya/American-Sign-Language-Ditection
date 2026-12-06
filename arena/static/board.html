@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board · Sign Arena</title>
+<link rel="stylesheet" href="css/arena.css">
+</head>
+<body class="board">
+<main style="max-width:1600px">
+  <section id="pick" class="card hidden" style="max-width:520px;margin:3rem auto">
+    <h1>Projector board</h1>
+    <p class="muted">Shows the target letter, countdown and live scores for a room. No camera needed.</p>
+    <form id="pick-form">
+      <label class="field">Room code <input name="code" class="code" maxlength="4" required pattern="[A-Za-z]{4}" placeholder="ABCD"></label>
+      <button class="btn big" type="submit">Show board</button>
+    </form>
+    <p class="form-error" id="pick-error" role="alert"></p>
+  </section>
+
+  <section id="board" class="board-grid hidden">
+    <div class="card board-main" id="main" aria-live="polite"></div>
+    <div class="card">
+      <div class="round-label" style="text-align:left">Room</div>
+      <div class="room-code" id="code" style="font-size:3rem"></div>
+      <p class="share muted" id="join-url"></p>
+      <h2 style="margin-top:1rem">Scoreboard</h2>
+      <ol class="scoreboard" id="scoreboard"></ol>
+      <p class="muted small" id="conn" style="margin-top:1rem"></p>
+    </div>
+  </section>
+</main>
+<script type="module">
+  import { mountTopbar } from './js/ui.js';
+  import { ArenaSocket } from './js/ws.js';
+  import { $, h, refUrl, fill } from './js/common.js';
+  import { RoomClient, renderScoreboard, leaderboardTable, resultsList } from './js/room.js';
+
+  const room = new RoomClient(render);
+  mountTopbar('board.html', { chartTarget: () => room.target });
+  let code = (new URLSearchParams(location.search).get('room') || '').toUpperCase().slice(0, 4);
+  let watching = false;
+
+  function joinUrl(c) { return `${location.origin}/play.html?room=${c}`; }
+
+  function showPick(error = '') {
+    watching = false;
+    $('#pick').classList.remove('hidden');
+    $('#board').classList.add('hidden');
+    $('#pick-error').textContent = error;
+    $('#pick-form').code.value = code;
+  }
+
+  const sock = new ArenaSocket({
+    onOpen: () => { if (code) sock.send({ type: 'watch_room', code }); else showPick(); },
+    onStatus: st => { $('#conn').textContent = st === 'open' ? 'Live' : 'Reconnecting…'; },
+    onMessage: msg => {
+      if (msg.type === 'watching') {
+        watching = true; code = msg.code;
+        history.replaceState(null, '', `board.html?room=${code}`);
+        $('#pick').classList.add('hidden');
+        $('#board').classList.remove('hidden');
+        $('#code').textContent = code;
+        $('#join-url').replaceChildren('Join at ', h('b', {}, joinUrl(code)));
+        return;
+      }
+      if (msg.type === 'error') { showPick(msg.message); return; }
+      room.handle(msg);
+    },
+  });
+
+  $('#pick-form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    code = ev.target.code.value.trim().toUpperCase();
+    sock.send({ type: 'watch_room', code });
+  });
+
+  function chips() {
+    return h('div', { class: 'chips' }, room.players.filter(p => p.connected).map(p =>
+      h('span', { class: 'chip' + (room.phase === 'round' && p.answered ? ' done' : '') },
+        (room.phase === 'round' && p.answered ? '✓ ' : '') + p.name)));
+  }
+
+  function render() {
+    renderScoreboard($('#scoreboard'), room);
+    const main = $('#main');
+    switch (room.phase) {
+      case 'lobby':
+        fill(main, h('div', { class: 'round-label' }, 'Join the race'),
+          h('div', { class: 'room-code' }, room.code),
+          h('p', { style: 'font-size:1.4rem' }, 'Open ', h('b', {}, joinUrl(room.code))),
+          h('p', { class: 'muted' }, `${room.players.filter(p => p.connected).length} / ${room.maxPlayers} players · waiting for ${room.host} to start`),
+          chips());
+        break;
+      case 'starting':
+        fill(main, h('div', { class: 'round-label' }, 'Get ready'), h('div', { class: 'big-count', id: 'count' }, '3'),
+          h('p', { class: 'muted', style: 'font-size:1.4rem' }, `${room.rounds} rounds · sign the letter and hold it`));
+        break;
+      case 'round':
+        fill(main, h('div', { class: 'round-label' }, `Round ${room.round} of ${room.rounds}`),
+          h('div', { style: 'display:flex;align-items:center;justify-content:center;gap:2rem;flex-wrap:wrap' },
+            h('div', { class: 'target-letter' }, room.target),
+            h('img', { class: 'target-ref', src: refUrl(room.target), alt: `Handshape for ${room.target}` })),
+          h('div', { class: 'countdown', id: 'bar' }, h('span')), h('div', { class: 'secs', id: 'secs' }), chips());
+        break;
+      case 'break':
+        fill(main, h('div', { class: 'round-label' }, `Round ${room.round} · letter ${room.target}`),
+          h('div', { style: 'max-width:760px;margin:0 auto;width:100%;text-align:left' }, resultsList(room.results || [])),
+          h('div', { class: 'countdown', id: 'bar' }, h('span')),
+          h('p', { class: 'muted', style: 'font-size:1.3rem' }, room.last ? 'Final results next…' : 'Next round…'));
+        break;
+      case 'ended': {
+        const lb = room.leaderboard || [];
+        fill(main, h('div', { class: 'round-label' }, 'Final results'),
+          h('h1', { style: 'font-size:clamp(2.4rem,5vw,4rem)' }, lb[0] ? `🏆 ${lb[0].name} wins!` : 'Match over'),
+          h('div', { style: 'max-width:1000px;margin:0 auto;width:100%;text-align:left' }, leaderboardTable(lb)),
+          h('p', { class: 'muted' }, `${room.host} can start a new match.`));
+        break;
+      }
+      default:
+        fill(main, h('p', { class: 'muted' }, 'Connecting…'));
+    }
+  }
+
+  function tick() {
+    requestAnimationFrame(tick);
+    if (!watching) return;
+    const left = room.remaining();
+    const bar = document.getElementById('bar'), secs = document.getElementById('secs'), count = document.getElementById('count');
+    if (bar && room.duration > 0) {
+      bar.firstElementChild.style.width = `${Math.min(100, 100 * left / room.duration)}%`;
+      bar.classList.toggle('low', room.phase === 'round' && left < 3);
+    }
+    if (secs) secs.textContent = `${Math.ceil(left)} s`;
+    if (count) count.textContent = String(Math.max(1, Math.ceil(left)));
+  }
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>
