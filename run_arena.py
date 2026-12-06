@@ -62,8 +62,16 @@ def main():
             print('                  (other devices need HTTPS for the camera: use --https or cloudflared)')
     print(f'  Projector     : {scheme}://localhost:{a.port}/board.html')
     print('  If other devices cannot connect, allow Python through Windows Firewall (private networks).')
-    print('  Press Ctrl+C to stop.\n')
-    uvicorn.run(app, host=a.host, port=a.port, log_level='warning', ws_max_size=65536, **ssl)
+    print('  Keep this window open while you play. Press Ctrl+C to stop.\n')
+    try:
+        # log_level info: uvicorn reports "running on ..." and any reason for stopping;
+        # access_log off: no line per page request.
+        uvicorn.run(app, host=a.host, port=a.port, log_level='info', access_log=False, ws_max_size=65536, **ssl)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        print('\nSign Arena stopped. If you did not press Ctrl+C, the reason is in the lines above.')
+        print(f'Port {a.port} busy? Try:  python run_arena.py --port 8080')
 
 
 if __name__ == '__main__':
