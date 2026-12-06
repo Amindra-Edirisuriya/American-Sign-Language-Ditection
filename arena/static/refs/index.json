@@ -1,0 +1,114 @@
+{
+  "A": {
+    "file": "A.png",
+    "sample_id": "A/A_1742812611969.csv"
+  },
+  "B": {
+    "file": "B.png",
+    "sample_id": "B/B_447.csv"
+  },
+  "C": {
+    "file": "C.png",
+    "sample_id": "C/C_484.csv"
+  },
+  "Confirm": {
+    "file": "Confirm.png",
+    "sample_id": "Confirm/Confirm_1740155026891.csv"
+  },
+  "D": {
+    "file": "D.png",
+    "sample_id": "D/D_1742815227057.csv"
+  },
+  "E": {
+    "file": "E.png",
+    "sample_id": "E/E_684.csv"
+  },
+  "F": {
+    "file": "F.png",
+    "sample_id": "F/F_1742816845901.csv"
+  },
+  "G": {
+    "file": "G.png",
+    "sample_id": "G/G_1742821564897.csv"
+  },
+  "H": {
+    "file": "H.png",
+    "sample_id": "H/H_469.csv"
+  },
+  "I": {
+    "file": "I.png",
+    "sample_id": "I/I_346.csv"
+  },
+  "J": {
+    "file": "J.png",
+    "sample_id": "J/J_536.csv"
+  },
+  "K": {
+    "file": "K.png",
+    "sample_id": "K/K_303.csv"
+  },
+  "L": {
+    "file": "L.png",
+    "sample_id": "L/L_846.csv"
+  },
+  "M": {
+    "file": "M.png",
+    "sample_id": "M/M_859.csv"
+  },
+  "N": {
+    "file": "N.png",
+    "sample_id": "N/M_1742836214974.csv"
+  },
+  "O": {
+    "file": "O.png",
+    "sample_id": "O/O_1742837795557.csv"
+  },
+  "P": {
+    "file": "P.png",
+    "sample_id": "P/P_1742838294673.csv"
+  },
+  "Q": {
+    "file": "Q.png",
+    "sample_id": "Q/Q_608.csv"
+  },
+  "R": {
+    "file": "R.png",
+    "sample_id": "R/R_482.csv"
+  },
+  "S": {
+    "file": "S.png",
+    "sample_id": "S/S_1742840516357.csv"
+  },
+  "Space": {
+    "file": "Space.png",
+    "sample_id": "Space/Space_328.csv"
+  },
+  "Speak": {
+    "file": "Speak.png",
+    "sample_id": "Speak/Speak_1740144248496.csv"
+  },
+  "T": {
+    "file": "T.png",
+    "sample_id": "T/T_1740152957709 2.csv"
+  },
+  "U": {
+    "file": "U.png",
+    "sample_id": "U/U_789.csv"
+  },
+  "V": {
+    "file": "V.png",
+    "sample_id": "V/V_1396.csv"
+  },
+  "W": {
+    "file": "W.png",
+    "sample_id": "W/W_285.csv"
+  },
+  "X": {
+    "file": "X.png",
+    "sample_id": "X/X_676.csv"
+  },
+  "Y": {
+    "file": "Y.png",
+    "sample_id": "Y/Y_325.csv"
+  }
+}
