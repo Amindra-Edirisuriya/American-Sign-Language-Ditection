@@ -1,4 +1,4 @@
-# Sign Arena web app (install on top of requirements.txt):
+# UnMuted web app (install on top of requirements.txt):
 #   pip install -r requirements-arena.txt
 fastapi>=0.110
 uvicorn[standard]>=0.29

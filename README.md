@@ -87,7 +87,7 @@ pip install -r requirements-notebooks.txt
 jupyter lab
 ```
 
-## Sign Arena (web app: Learn, Play, Talk)
+## UnMuted (web app: Learn, Play, Talk)
 
 A browser app on top of the saved pipelines (default: the validation-selected SVM). It loads
 `results/<model>/pipeline.joblib` read-only and changes no ML result. The webcam and the
@@ -205,8 +205,8 @@ engine with a fake clock, the Talk builder, HTTPS certificates and full WebSocke
 - `results/`: v2 tuned models, CV tables, test results, `REPORT.md`.
 - `prepared_v1/`, `results_v1/`: the earlier v1 split and results, kept for the before/after comparison (also tagged `v1-group-holdout` in git).
 - `notebooks/`: earlier exploration and the data-leakage investigation.
-- `arena/`: Sign Arena web app (server, game engine, static pages, reference images); `run_arena.py` starts it.
-- `tests/`: pytest suite for Sign Arena.
+- `arena/`: UnMuted web app (server, game engine, static pages, reference images); `run_arena.py` starts it.
+- `tests/`: pytest suite for UnMuted.
 
 ## Limits
 

@@ -16,7 +16,7 @@ export function mountTopbar(active, { chartTarget = null, sound = false } = {}) 
       play('confirm');
     } }, soundOn() ? '🔊' : '🔇') : null;
   const bar = h('header', { class: 'topbar' },
-    h('a', { class: 'brand', href: 'index.html' }, h('span', { class: 'logo', 'aria-hidden': 'true' }, '✋'), 'Sign Arena'),
+    h('a', { class: 'brand', href: 'index.html' }, h('span', { class: 'logo', 'aria-hidden': 'true' }, '✋'), 'UnMuted'),
     h('nav', {}, PAGES.map(([href, name]) =>
       h('a', { href, 'aria-current': href === active ? 'page' : null }, name))),
     h('button', { class: 'btn secondary chart-btn', title: 'Show all handshapes',

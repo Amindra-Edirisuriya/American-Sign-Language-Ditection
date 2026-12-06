@@ -1,0 +1,15 @@
+You only install it once, and it's already on your laptop (version 2026.12.0). So skip the winget install step from now on.
+
+Each time you want to play, you only need to:
+
+Window 1: start the game
+
+cd "C:\Users\ASUS\Desktop\AMINDRA\American Sign Language"
+.venv\Scripts\activate
+python run_arena.py
+
+Window 2: start the link for other players
+
+cloudflared tunnel --url http://localhost:8000
+
+You get a new trycloudflare.com link each time you start the tunnel, so send the players the new one every session.

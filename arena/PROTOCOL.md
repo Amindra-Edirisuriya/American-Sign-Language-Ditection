@@ -1,4 +1,4 @@
-# Sign Arena WebSocket protocol
+# UnMuted WebSocket protocol
 
 One WebSocket per browser tab: `ws://HOST/ws` (or `wss://` over HTTPS). Every message is a
 JSON object with a `"type"`. The browser sends only hand landmarks, never video.

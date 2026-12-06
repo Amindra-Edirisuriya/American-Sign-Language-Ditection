@@ -23,5 +23,5 @@ models/*.joblib
 hand_landmarker.task
 my_samples/
 
-# Sign Arena self-signed certificates (python run_arena.py --https)
+# UnMuted self-signed certificates (python run_arena.py --https)
 arena/certs/

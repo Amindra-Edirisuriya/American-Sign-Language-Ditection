@@ -1,4 +1,4 @@
-"""Start the Sign Arena web app.
+"""Start the UnMuted web app.
 
     python run_arena.py                 # http://localhost:8000 (camera works on localhost)
     python run_arena.py --https         # https://<LAN-IP>:8000 with a self-signed certificate
@@ -6,7 +6,7 @@
 
 Browsers allow the camera only on localhost or HTTPS. For other devices use --https (phones show
 a certificate warning once) or a free HTTPS tunnel:  cloudflared tunnel --url http://localhost:8000
-See README, section "Sign Arena".
+See README, section "UnMuted".
 """
 import argparse
 import socket
@@ -52,7 +52,7 @@ def main():
         cert, key = ensure_certificate([ip] if ip else [])
         ssl = {'ssl_certfile': str(cert), 'ssl_keyfile': str(key)}
         scheme = 'https'
-    print(f'\nSign Arena  |  model: {service.name}')
+    print(f'\nUnMuted  |  model: {service.name}')
     print(f'  This computer : {scheme}://localhost:{a.port}')
     if ip:
         print(f'  Same network  : {scheme}://{ip}:{a.port}')
@@ -70,7 +70,7 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        print('\nSign Arena stopped. If you did not press Ctrl+C, the reason is in the lines above.')
+        print('\nUnMuted stopped. If you did not press Ctrl+C, the reason is in the lines above.')
         print(f'Port {a.port} busy? Try:  python run_arena.py --port 8080')
 
 
