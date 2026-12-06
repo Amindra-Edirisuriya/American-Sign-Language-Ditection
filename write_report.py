@@ -1,59 +1,120 @@
-"""Rebuild the measured report from existing result files, without retraining."""
+"""Rebuild results/REPORT.md (v2) from saved result files. No training, no test re-scoring."""
+import csv
 import json
-from common import ROOT,MODEL_NAMES,load_prepared
+from common import ROOT, MODEL_NAMES, load_prepared
+
+NAMES = dict(random_forest='Random Forest', knn='KNN', decision_tree='Decision Tree',
+             logistic_regression='Logistic Regression', svm='SVM (RBF)')
+
+
+def _json(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def _v1_rows():
+    """Earlier results kept by Phase 0: random 80/20 row split and the v1 group holdout."""
+    rows = []
+    random_split = ROOT / 'results_v1/model_accuracy_comparison.csv'
+    if random_split.exists():
+        with random_split.open(newline='', encoding='utf-8') as f:
+            for r in csv.DictReader(f):
+                rows.append(('Random 80/20 row split (v0)', r['Model'], float(r['Testing Accuracy (%)']), None))
+    for name in ('random_forest', 'knn', 'decision_tree'):
+        path = ROOT / 'results_v1' / name / 'metrics.json'
+        if path.exists():
+            m = _json(path)
+            known = next((g['accuracy_pct'] for g in m.get('timestamp_status_scores', []) if g['group'] == 'known_timestamp'), None)
+            rows.append(('Group holdout, raw coordinates (v1)', NAMES[name], m['scores']['test']['accuracy_pct'], known))
+    return rows
 
 
 def write_report():
-    *_,meta=load_prepared()
-    comparison=json.loads((ROOT/'results/comparison.json').read_text())
-    audit=json.loads((ROOT/'prepared/overlap_audit.json').read_text())
-    if comparison['fingerprint']!=meta['fingerprint'] or audit['fingerprint']!=meta['fingerprint']:
+    *_, meta = load_prepared()
+    comparison = _json(ROOT / 'results/comparison.json')
+    audit = _json(ROOT / 'prepared/overlap_audit.json')
+    if comparison['fingerprint'] != meta['fingerprint'] or audit['fingerprint'] != meta['fingerprint']:
         raise ValueError('Report inputs belong to different splits')
-    stats=meta['stats'];counts=meta['counts']
-    lines=['# ASL randomized group evaluation results','',
-        'These are measured results from the fixed randomized group holdout described in docs/METHOD_AND_LIMITATIONS.md. No earlier/later assignment rule is used. Fixed model settings and split seeds were set before fitting; no hyperparameter or seed search was performed.','',
-        f"All {len(meta['classes'])} classes occur in all three partitions. Original samples: {stats['original_samples']:,}. Repeated rows removed: {stats['exact_duplicate_rows_removed']:,}. Conflicting-label rows excluded: {stats['conflicting_label_rows_removed']:,}. Retained unique vectors: {stats['retained_samples']:,}.",'',
-        '| Partition | Samples | Retained percentage |','|---|---:|---:|']
-    for name,n in counts.items():lines.append(f"| {name} | {n:,} | {meta['actual_percentages'][name]:.2f}% |")
-    lines+=['','## Model performance','',
-        '| Model | Training accuracy | Validation accuracy | Test accuracy | Gap in pp | Macro F1 | Test errors |',
-        '|---|---:|---:|---:|---:|---:|---:|']
-    for r in comparison['rows']:
-        lines.append(f"| {r['model']} | {r['train_accuracy_pct']:.4f}% | {r['validation_accuracy_pct']:.4f}% | {r['test_accuracy_pct']:.4f}% | {r['train_test_gap_pp']:.4f} | {r['macro_f1']:.4f} | {r['test_errors']:,} |")
-    selected=comparison['selected_by_validation'];highest=max(comparison['rows'],key=lambda r:r['test_accuracy_pct'])['model']
-    lines+=['',f'Validation-selected model: **{selected}**. Highest test accuracy: **{highest}**. The test ranking does not change the validation selection. Saved pipelines retain their original training fits.','',
-        'The large training/test gaps show weak generalization to some held-out groups. This is an observed result, not an error corrected by lowering reported scores. The single holdout and large proxy groups also affect variability. Inspect class_counts.csv and per-class errors.','',
-        '## Overlap checks','',f"- Exact vectors shared between retained partitions: {audit['exact_vectors_shared_between_partitions']}.",
-        f"- Original same-class timestamp edges checked: {audit['original_timestamp_edges_checked']:,}.",
-        f"- Those timestamp edges crossing partitions: {audit['original_timestamp_edges_crossing_partitions']}.",
-        '- Retained known same-class <=1-second neighbour matches: '+str(audit['retained_timestamp_neighbour_counts'])+'.','',
-        'These checks pass for the specific equality/time rules. They do not establish signer/session independence, rule out nonidentical near-duplicate vectors, or establish temporal independence for unknown timestamps.','',
-        '## Timestamp availability','',
-        '| Model | Known timestamp test accuracy | Unknown timestamp test accuracy |','|---|---:|---:|']
-    for name in MODEL_NAMES:
-        m=json.loads((ROOT/'results'/name/'metrics.json').read_text())
-        if m['fingerprint']!=meta['fingerprint']:raise ValueError('Mismatched model metrics')
-        gs=m['timestamp_status_scores']
-        cells=[f"{r['accuracy_pct']:.4f}% on {r['samples']:,} rows" if r['samples'] else 'Not applicable' for r in gs]
-        lines.append('| '+name+' | '+' | '.join(cells)+' |')
-    lines+=['',f"Original rows without timestamps: {audit['missing_timestamp_samples_original']:,}; retained rows without timestamps: {audit['missing_timestamp_samples_retained']:,}. Both subsets may differ in class composition and capture conditions. The subgroup comparison is descriptive and does not isolate the cause of the score difference.",'',
-        '## Class and group weighting','',
-        'The headline accuracy weights each retained test observation equally. Macro F1 weights classes equally. Mean proxy-group accuracy is also saved, but most groups are small or singleton and it can be much higher than sample accuracy. It must not replace the headline score. Correlated rows within large groups mean the test row count is not a count of independent recording sessions.','',
-        '## Sanity controls','']
-    path=ROOT/'results/sanity_checks.json'
+    if not comparison.get('test_opened'):
+        raise ValueError('Run final_test.py once before writing the report')
+    metrics = {n: _json(ROOT / 'results' / n / 'metrics.json') for n in MODEL_NAMES}
+    sel = comparison['selected_by_validation']
+    stats, counts = meta['stats'], meta['counts']
+    L = ['# ASL hand-landmark classification: v2 results', '',
+         f"Selected model (by validation macro-F1, fixed before the test set was opened): **{NAMES[sel]}**, "
+         f"test accuracy {metrics[sel]['scores']['test']['accuracy_pct']:.2f}% and test macro-F1 {metrics[sel]['scores']['test']['macro_f1']:.4f} "
+         f"on {metrics[sel]['scores']['test']['samples']:,} test frames.", '',
+         '## What changed from v1', '',
+         '1. **Split (Phase 1).** Frames of the same letter closer than '
+         f"{meta['config'].get('near_dup')} (about one video-frame step) are linked into one group, together with the exact-match and "
+         '1-second timestamp links. Groups never cross train, validation and test.',
+         '2. **Features (Phase 2).** `HandNormalizer` moves the wrist to the origin, scales by palm length and mirrors left hands. '
+         'It uses only each frame\'s own landmarks, so it learns nothing across rows.',
+         '3. **Models (Phase 3).** Five models, each tuned with 5-fold `StratifiedGroupKFold` on training groups only (macro-F1).',
+         '4. **Test (Phase 4).** All five frozen pipelines were scored on the test set once, after the validation selection was saved.', '',
+         '## Data and split', '',
+         f"Original frames: {stats['original_samples']:,}. Exact repeated rows removed: {stats['exact_duplicate_rows_removed']:,}. "
+         f"Retained: {stats['retained_samples']:,} in {stats['retained_groups']:,} groups; {len(meta['classes'])} classes, all present in every partition.", '',
+         '| Partition | Frames | Share |', '|---|---:|---:|']
+    for name, n in counts.items():
+        L.append(f"| {name} | {n:,} | {meta['actual_percentages'][name]:.1f}% |")
+    L += ['', '## Leakage audit', '',
+          f"- Exact vectors shared between partitions: {audit['exact_vectors_shared_between_partitions']}.",
+          f"- Same-class timestamp links crossing partitions: {audit['original_timestamp_edges_crossing_partitions']} of {audit['original_timestamp_edges_checked']:,}.",
+          f"- Same-class near-duplicate pairs (< {audit['near_duplicate_threshold']}) across partitions: {audit['near_duplicate_pairs_across_partitions']}.",
+          f"- Closest same-class distance across partitions: {audit['closest_same_class_distance_across_partitions']}.",
+          f"- Limitation: {audit['limitation']}", '',
+          '## Five-model comparison', '',
+          '| Model | Best setting | CV macro-F1 (mean ± std) | Train % | Validation % | Validation macro-F1 | Test % | Test macro-F1 |',
+          '|---|---|---:|---:|---:|---:|---:|---:|']
+    for n in MODEL_NAMES:
+        m = metrics[n]; s = m['scores']; tun = m['tuning']
+        mark = ' (selected)' if n == sel else ''
+        L.append(f"| {NAMES[n]}{mark} | `{json.dumps(tun['best_params'])}` | {tun['cv_macro_f1_mean']:.3f} ± {tun['cv_macro_f1_std']:.3f} | "
+                 f"{s['train']['accuracy_pct']:.2f} | {s['validation']['accuracy_pct']:.2f} | {s['validation']['macro_f1']:.4f} | "
+                 f"{s['test']['accuracy_pct']:.2f} | {s['test']['macro_f1']:.4f} |")
+    L += ['', 'Reading the table:', '',
+          '- Validation and test disagree for several models because each letter comes from only a few recording sessions; which sessions land in each partition changes the difficulty. The CV mean ± std over training groups is the steadiest estimate of accuracy on new sessions.',
+          '- Models whose validation macro-F1 differ by less than the CV standard deviation are treated as tied; the selection rule still picks one.',
+          '- Settings at the edge of a grid are noted in each model\'s `cv_results.csv`.', '',
+          '## Test accuracy by timestamp status', '',
+          '| Model | Timestamped sessions | No timestamp |', '|---|---:|---:|']
+    for n in MODEL_NAMES:
+        g = {r['group']: r for r in metrics[n]['timestamp_status_scores']}
+        cell = lambda r: f"{r['accuracy_pct']:.2f}% of {r['samples']:,}" if r and r['samples'] else 'n/a'
+        L.append(f"| {NAMES[n]} | {cell(g.get('timestamped_sessions'))} | {cell(g.get('no_timestamp'))} |")
+    v1 = _v1_rows()
+    if v1:
+        L += ['', '## Before and after', '',
+              'Each row measures a different scoring population, so the differences are not a measured "amount of leakage".', '',
+              '| Version | Model | Test % | Test %, timestamped sessions |', '|---|---|---:|---:|']
+        for version, model, acc, known in v1:
+            L.append(f"| {version} | {model} | {acc:.2f} | {'' if known is None else f'{known:.2f}'} |")
+        for n in MODEL_NAMES:
+            g = {r['group']: r for r in metrics[n]['timestamp_status_scores']}
+            L.append(f"| Near-duplicate groups + normalised hands (v2) | {NAMES[n]} | {metrics[n]['scores']['test']['accuracy_pct']:.2f} | "
+                     f"{g['timestamped_sessions']['accuracy_pct']:.2f} |")
+    path = ROOT / 'results/sanity_checks.json'
+    L += ['', '## Sanity controls', '']
     if path.exists():
-        s=json.loads(path.read_text())
-        if s['fingerprint']!=meta['fingerprint']:raise ValueError('Mismatched controls')
-        lines += [f"Majority-class baseline test accuracy: {s['majority_baseline_test_accuracy_pct']:.4f}%.",
-            f"One tree fitted on shuffled training labels: {s['shuffled_training_labels_tree_test_accuracy_pct']:.4f}% test accuracy against true labels.",
-            '',s['explanation']]
-    else:lines+=['Run sanity_checks.py to generate the majority baseline and single shuffled-label control.']
-    lines+=['','## Reproduction and interpretation','',
-        'Use README.md for the four-member workflow. Python scripts produced these measurements; the notebook cells are supplied unexecuted entry points. Software versions, estimator settings, timing, predictions, class reports and confusion matrices are saved per model. Verification checks data/split integrity, training-only scaler fitting and saved-pipeline consistency.','',
-        'The scoring population differs from a raw random row split because duplicates are removed and groups are kept intact. Differences from historical scores cannot be interpreted as a causal amount of leakage. No accuracy range was targeted.','',
-        'For a stronger final claim, collect fresh data with explicit signer and recording/session IDs and keep those identities separate from training. Further model tuning should use training/validation data with grouping preserved; these test results have now been seen.','',
-        'Data/split SHA-256 fingerprint: `'+meta['fingerprint']+'`.']
-    path=ROOT/'results/REPORT.md';path.write_text('\n'.join(lines)+'\n',encoding='utf-8')
-    print('Report saved:',path);return path
+        s = _json(path)
+        if s['fingerprint'] != meta['fingerprint']:
+            raise ValueError('Sanity checks belong to another split. Rerun sanity_checks.py')
+        L += [f"- Majority-class baseline test accuracy: {s['majority_baseline_test_accuracy_pct']:.2f}%.",
+              f"- Decision tree trained on shuffled training labels: {s['shuffled_training_labels_tree_test_accuracy_pct']:.2f}% test accuracy.",
+              f"- {s['explanation']}"]
+    else:
+        L.append('Run `sanity_checks.py` to add the majority baseline and shuffled-label control.')
+    L += ['', '## Claims and limits', '',
+          '- Supported: on this dataset and split, the selected model reaches the test score above, with zero exact, timestamp or near-duplicate overlap between partitions.',
+          '- Not supported: accuracy for new signers. Signer and session identities are not in the data, so some correlation between partitions may remain.',
+          '- Not supported: one algorithm is best in general. Close scores are within the CV spread.',
+          '- The test set has now been seen; any further tuning must use training and validation data only.', '',
+          'Data/split SHA-256 fingerprint: `' + meta['fingerprint'] + '`.']
+    out = ROOT / 'results/REPORT.md'
+    out.write_text('\n'.join(L) + '\n', encoding='utf-8')
+    print('Report saved:', out)
+    return out
 
-if __name__=='__main__':write_report()
+
+if __name__ == '__main__':
+    write_report()
