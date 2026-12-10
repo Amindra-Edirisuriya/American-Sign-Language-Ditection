@@ -1,0 +1,4 @@
+split,test_frames,pct_test_with_twin_below_0.022,pct_no_timestamp_test_with_twin,pct_timestamped_test_with_twin,median_distance_to_nearest_training_frame
+v0 random 80/20 split,12744,79.36,86.96,70.16,0.0114
+v1 group split (exact + 1 s timestamp),12517,44.84,80.87,0.96,0.032
+v2 group split (+ near-duplicate links),12406,0.0,0.0,0.0,0.1388

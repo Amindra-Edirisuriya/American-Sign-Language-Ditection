@@ -1,0 +1,11 @@
+model,features,cv_macro_f1_mean,cv_macro_f1_std,cv_macro_f1_min_fold
+Random Forest,raw coordinates + scaled,0.7261,0.1139,0.5503
+Random Forest,hand-normalised + scaled,0.9203,0.0459,0.8573
+KNN,raw coordinates + scaled,0.7404,0.1248,0.5393
+KNN,hand-normalised + scaled,0.907,0.0375,0.8456
+Decision Tree,raw coordinates + scaled,0.6363,0.1226,0.4354
+Decision Tree,hand-normalised + scaled,0.8628,0.0368,0.7955
+Logistic Regression,raw coordinates + scaled,0.8347,0.0723,0.7037
+Logistic Regression,hand-normalised + scaled,0.9179,0.0519,0.8313
+SVM,raw coordinates + scaled,0.7707,0.1038,0.615
+SVM,hand-normalised + scaled,0.937,0.0466,0.8552

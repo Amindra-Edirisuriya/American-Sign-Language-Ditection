@@ -1,0 +1,11 @@
+model,class_weight,cv_macro_f1_mean,cv_macro_f1_std
+Logistic Regression,None,0.9179,0.0519
+Logistic Regression,balanced,0.9252,0.0444
+Decision Tree,None,0.8628,0.0368
+Decision Tree,balanced,0.8488,0.0565
+SVM,None,0.937,0.0466
+SVM,balanced,0.937,0.0466
+Random Forest,None,0.9203,0.0459
+Random Forest,balanced,0.9136,0.0535
+KNN,neighbour weights=uniform,0.9037,0.0418
+KNN,neighbour weights=distance,0.907,0.0375

@@ -1,0 +1,16 @@
+model,rule,cv_macro_f1_mean,cv_macro_f1_std
+KNN,keep all rows (used),0.907,0.0375
+KNN,remove IQR 3.0 outliers (normalised),0.6774,0.0501
+KNN,remove z > 4 outliers (normalised),0.8495,0.0364
+Logistic Regression,keep all rows (used),0.9179,0.0519
+Logistic Regression,remove IQR 3.0 outliers (normalised),0.7342,0.0711
+Logistic Regression,remove z > 4 outliers (normalised),0.8751,0.0492
+Decision Tree,keep all rows (used),0.8628,0.0368
+Decision Tree,remove IQR 3.0 outliers (normalised),0.6703,0.0535
+Decision Tree,remove z > 4 outliers (normalised),0.7889,0.0364
+SVM,keep all rows (used),0.937,0.0466
+SVM,remove IQR 3.0 outliers (normalised),0.7459,0.063
+SVM,remove z > 4 outliers (normalised),0.8786,0.0441
+Random Forest,keep all rows (used),0.9203,0.0459
+Random Forest,remove IQR 3.0 outliers (normalised),0.7238,0.0277
+Random Forest,remove z > 4 outliers (normalised),0.8536,0.0472

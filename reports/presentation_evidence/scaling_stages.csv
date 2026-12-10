@@ -1,0 +1,4 @@
+stage,mean_of_feature_means,min_feature_std,max_feature_std
+raw coordinates,0.291,0.0,0.1831
+after HandNormalizer,-0.3208,0.0,1.1809
+after StandardScaler,0.0,0.0,1.0
