@@ -1,6 +1,6 @@
 import pytest
 
-from arena.recognizer import Recognizer, RecognizerConfig
+from src.api.recognizer import Recognizer, RecognizerConfig
 
 CLASSES = ['A', 'B', 'C', 'D']
 

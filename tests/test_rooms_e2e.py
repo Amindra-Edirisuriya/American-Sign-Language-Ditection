@@ -6,8 +6,8 @@ moving the fake clock and sending a ping is enough to fire round timers determin
 import pytest
 from fastapi.testclient import TestClient
 
-from arena.game import GameConfig
-from arena.server import create_app
+from src.api.game import GameConfig
+from src.api.server import create_app
 
 
 class Clock:

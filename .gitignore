@@ -1,13 +1,16 @@
-# Original dataset
-media_pipe_keypoints_dataset/
+# Raw dataset (MediaPipe keypoint CSVs) and the old v0 processed arrays
+data/raw/
+data/legacy_v0/
 
-# Processed datasets
-dataset/processed/
+# Your own webcam recordings and their scores
+data/my_samples/
+my_samples/
 
 # Python
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.pytest_cache/
 
 # Jupyter temporary files
 *.tmp
@@ -17,11 +20,9 @@ __pycache__/
 .venv/
 venv/
 
-# Model files
+# Model files that are downloaded or experimental (the trained pipelines in models/ are tracked)
 models/*.pkl
-models/*.joblib
 hand_landmarker.task
-my_samples/
 
-# UnMuted self-signed certificates (python run_arena.py --https)
-arena/certs/
+# UnMuted self-signed certificates (python -m src.api --https)
+src/api/certs/

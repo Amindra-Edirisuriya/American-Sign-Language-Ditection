@@ -1,7 +1,7 @@
 """Game engine with a fake clock: no sleeping, fully deterministic."""
 import pytest
 
-from arena.game import GameEngine, GameConfig, GameError, letter_sequence, LETTER_POOL
+from src.api.game import GameEngine, GameConfig, GameError, letter_sequence, LETTER_POOL
 
 
 class Clock:

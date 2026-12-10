@@ -1,6 +1,6 @@
 from cryptography import x509
 
-from arena.tls import ensure_certificate, covered_hosts
+from src.api.tls import ensure_certificate, covered_hosts
 
 
 def test_self_signed_certificate_covers_hosts_and_is_reused(tmp_path):

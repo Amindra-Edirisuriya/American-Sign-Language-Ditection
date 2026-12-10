@@ -1,0 +1,39 @@
+HOW TO RUN UnMuted AND SHARE IT WITH CLOUDFLARE
+===============================================
+
+cloudflared is already installed on this laptop, so you never need to install it again.
+You need TWO cmd windows.
+
+
+WINDOW 1 - start the app
+------------------------
+cd "C:\Users\ASUS\Desktop\AMINDRA\American Sign Language"
+.venv\Scripts\activate
+python -m src.api
+
+Wait until it says the server is running. Keep this window open.
+Test it yourself at:  http://localhost:8000
+
+
+WINDOW 2 - make the public link
+-------------------------------
+cloudflared tunnel --url http://localhost:8000
+
+After a few seconds it prints a link like:
+    https://some-random-words.trycloudflare.com
+
+Send that link to the players (phones and laptops) and open it on the projector.
+For the projector board add:  /board.html?room=CODE
+
+
+TO STOP
+-------
+Press Ctrl+C in both windows.
+
+
+GOOD TO KNOW
+------------
+- The link changes every time you start cloudflared, so send the new one each session.
+- Keep both windows open while people are playing.
+- Port 8000 busy? Use:  python -m src.api --port 8080
+  and then:             cloudflared tunnel --url http://localhost:8080

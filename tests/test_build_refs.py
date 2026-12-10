@@ -3,7 +3,8 @@ from pathlib import Path
 
 import numpy as np
 
-from arena.build_refs import representative, OUT
+from src.api.build_refs import representative, OUT
+from src.common import PREPARED
 
 
 def test_representative_picks_frame_closest_to_median():
@@ -14,7 +15,7 @@ def test_representative_picks_frame_closest_to_median():
 
 
 def test_reference_images_exist_for_every_class():
-    meta = json.loads((Path(OUT).parents[2] / 'prepared/metadata.json').read_text(encoding='utf-8'))
+    meta = json.loads((PREPARED / 'metadata.json').read_text(encoding='utf-8'))
     index = json.loads((Path(OUT) / 'index.json').read_text(encoding='utf-8'))
     assert sorted(index) == sorted(meta['classes'])
     for label in meta['classes']:

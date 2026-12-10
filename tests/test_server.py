@@ -2,7 +2,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from arena.server import create_app
+from src.api.server import create_app
 
 
 @pytest.fixture(scope='module')

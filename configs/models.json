@@ -1,0 +1,23 @@
+{
+  "random_forest": {
+    "max_depth": [null, 20, 12],
+    "min_samples_leaf": [1, 2, 5],
+    "max_features": ["sqrt", 0.3]
+  },
+  "knn": {
+    "n_neighbors": [3, 5, 9, 15, 25],
+    "weights": ["uniform", "distance"]
+  },
+  "decision_tree": {
+    "max_depth": [null, 25, 15, 10],
+    "min_samples_leaf": [1, 5, 10],
+    "ccp_alpha": [0.0, 0.0001, 0.001]
+  },
+  "logistic_regression": {
+    "C": [0.01, 0.1, 1, 10, 100]
+  },
+  "svm": {
+    "C": [1, 10, 100, 1000],
+    "gamma": ["scale", 0.01, 0.1]
+  }
+}

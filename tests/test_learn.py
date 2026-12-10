@@ -1,4 +1,4 @@
-from arena.learn import judge, tip, TIPS, LEARNED_AFTER
+from src.api.learn import judge, tip, TIPS, LEARNED_AFTER
 
 
 def test_tips_for_known_confusions_in_both_directions():

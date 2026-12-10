@@ -2,7 +2,7 @@
 
 Classifies 28 American Sign Language signs (A–Y, Space, Speak, Confirm) from 21 MediaPipe hand landmarks (63 numbers per frame) with five models: Random Forest, KNN, Decision Tree, Logistic Regression and SVM.
 
-**Result:** the validation-selected SVM reaches **99.61% test accuracy** (macro-F1 0.997) on 12,406 test frames, with no exact, timestamp or near-duplicate overlap between training, validation and test. Full measured results: `results/REPORT.md`.
+**Result:** the validation-selected SVM reaches **99.61% test accuracy** (macro-F1 0.997) on 12,406 test frames, with no exact, timestamp or near-duplicate overlap between training, validation and test. Full measured results: [reports/results/REPORT.md](reports/results/REPORT.md).
 
 ## What changed in v2, and why
 
@@ -15,8 +15,8 @@ Classifies 28 American Sign Language signs (A–Y, Space, Speak, Confirm) from 2
 - **v0 leaked.** Consecutive video frames are almost identical, so a random split tested the models on near-copies of their training frames.
 - **v1 fixed part of it,** but frames without timestamps were still split one by one: 81% of those test frames had a near-twin in training. It also showed that raw camera coordinates do not carry over to new recording sessions (≈30% accuracy there).
 - **v2 fixes both:**
-  1. `grouping.py` links same-letter frames closer than 0.022 (about one video-frame step). The audit confirms zero near-duplicate pairs across partitions.
-  2. `features.py` (`HandNormalizer`) puts the wrist at the origin, scales by palm length and mirrors left hands. It uses only each frame's own landmarks, so it cannot leak.
+  1. `src/data/grouping.py` links same-letter frames closer than 0.022 (about one video-frame step). The audit confirms zero near-duplicate pairs across partitions.
+  2. `src/features/hand_normalizer.py` (`HandNormalizer`) puts the wrist at the origin, scales by palm length and mirrors left hands. It uses only each frame's own landmarks, so it cannot leak.
   3. Every model is tuned with 5-fold `StratifiedGroupKFold` on training groups only, selected on validation, and tested once.
 
 ## Results (v2)
@@ -33,18 +33,18 @@ SVM and Logistic Regression are within the CV spread of each other. Validation a
 
 ## Evaluations
 
-Everything needed for the final evaluation, with figures, is in two folders:
+Everything needed for the final evaluation, with figures, is in two folders under `reports/`:
 
-- **[evaluations/](evaluations/README.md)**: the five final (v2) models.
-  - [Summary of all models](evaluations/README.md): test measures (accuracy, balanced accuracy, macro precision/recall/F1, Cohen's kappa, MCC, errors) and learning-curve gaps.
-  - [All learning curves on one page](evaluations/learning_curves_all_models.png)
-  - [Every measure for every model and partition](evaluations/evaluation_summary.csv)
-  - One folder per model, each with a `SUMMARY.md`, a learning curve, confusion matrices (train, validation, test; counts and row-normalised), per-letter scores and the most frequent mistakes: [SVM](evaluations/svm/SUMMARY.md), [Logistic Regression](evaluations/logistic_regression/SUMMARY.md), [Random Forest](evaluations/random_forest/SUMMARY.md), [KNN](evaluations/knn/SUMMARY.md), [Decision Tree](evaluations/decision_tree/SUMMARY.md).
-- **[evaluations_v1/](evaluations_v1/README.md)**: the same evaluation for the three v1 models (raw coordinates), kept separately for the before/after comparison.
-  - [v1 summary](evaluations_v1/README.md), including accuracy on unseen recording sessions (27–34%) and v1 next to the final models
-  - [v1 learning curves](evaluations_v1/learning_curves_all_models.png)
-  - [v1 vs final, test set](evaluations_v1/v1_vs_final.csv)
-  - Per model: [Random Forest](evaluations_v1/random_forest/SUMMARY.md), [KNN](evaluations_v1/knn/SUMMARY.md), [Decision Tree](evaluations_v1/decision_tree/SUMMARY.md)
+- **[reports/evaluations/](reports/evaluations/README.md)**: the five final (v2) models.
+  - [Summary of all models](reports/evaluations/README.md): test measures (accuracy, balanced accuracy, macro precision/recall/F1, Cohen's kappa, MCC, errors) and learning-curve gaps.
+  - [All learning curves on one page](reports/evaluations/learning_curves_all_models.png)
+  - [Every measure for every model and partition](reports/evaluations/evaluation_summary.csv)
+  - One folder per model, each with a `SUMMARY.md`, a learning curve, confusion matrices (train, validation, test; counts and row-normalised), per-letter scores and the most frequent mistakes: [SVM](reports/evaluations/svm/SUMMARY.md), [Logistic Regression](reports/evaluations/logistic_regression/SUMMARY.md), [Random Forest](reports/evaluations/random_forest/SUMMARY.md), [KNN](reports/evaluations/knn/SUMMARY.md), [Decision Tree](reports/evaluations/decision_tree/SUMMARY.md).
+- **[reports/evaluations_v1/](reports/evaluations_v1/README.md)**: the same evaluation for the three v1 models (raw coordinates), kept separately for the before/after comparison.
+  - [v1 summary](reports/evaluations_v1/README.md), including accuracy on unseen recording sessions (27–34%) and v1 next to the final models
+  - [v1 learning curves](reports/evaluations_v1/learning_curves_all_models.png)
+  - [v1 vs final, test set](reports/evaluations_v1/v1_vs_final.csv)
+  - Per model: [Random Forest](reports/evaluations_v1/random_forest/SUMMARY.md), [KNN](reports/evaluations_v1/knn/SUMMARY.md), [Decision Tree](reports/evaluations_v1/decision_tree/SUMMARY.md)
 
 The learning curves refit each saved pipeline on 5%–100% of the training rows with 5-fold group cross-validation; the validation and test sets are not used. Confusion matrices and measures are computed from the saved prediction files, so nothing is retrained.
 
@@ -52,11 +52,11 @@ The learning curves refit each saved pipeline on 5%–100% of the training rows 
 
 | Member | Contribution | Python file | Notebook |
 |---|---|---|---|
-| 1 | Data preparation, audit, hand normalisation | `preprocessing.py`, `grouping.py`, `audit.py`, `features.py` | `00_preprocessing.ipynb` |
-| 2 | Random Forest | `random_forest.py` | `01_random_forest.ipynb` |
-| 3 | KNN | `knn.py` | `02_knn.ipynb` |
-| 4 | Decision Tree | `decision_tree.py` | `03_decision_tree.ipynb` |
-| (shared) | Logistic Regression, SVM | `logistic_regression.py`, `svm.py` | `04_logistic_regression.ipynb`, `05_svm.ipynb` |
+| 1 | Data preparation, audit, hand normalisation | `src/data/preprocessing.py`, `src/data/grouping.py`, `src/data/audit.py`, `src/features/hand_normalizer.py` | `notebooks/00_preprocessing.ipynb` |
+| 2 | Random Forest | `src/models/random_forest.py` | `notebooks/01_random_forest.ipynb` |
+| 3 | KNN | `src/models/knn.py` | `notebooks/02_knn.ipynb` |
+| 4 | Decision Tree | `src/models/decision_tree.py` | `notebooks/03_decision_tree.ipynb` |
+| (shared) | Logistic Regression, SVM | `src/models/logistic_regression.py`, `src/models/svm.py` | `notebooks/04_logistic_regression.ipynb`, `notebooks/05_svm.ipynb` |
 
 Edit the Team table to match who did what.
 
@@ -68,51 +68,54 @@ py -3.12 -m venv .venv
 pip install -r requirements.txt
 ```
 
+Run every command from the project folder (the one with `src/`). Scripts run as modules,
+`python -m src.<folder>.<file>`. Settings and hyperparameter grids are in [configs/](configs/README.md).
+
 1. **Prepare the split and audit it**
    ```
-   python preprocessing.py
-   python audit.py
+   python -m src.data.preprocessing
+   python -m src.data.audit
    ```
 2. **Tune each model on training groups** (test stays closed). Each prints its best setting, CV score, train % and validation %. Random Forest needs `--jobs 4` on 16 GB of RAM.
    ```
-   python logistic_regression.py
-   python knn.py
-   python decision_tree.py
-   python svm.py
-   python random_forest.py --jobs 4
-   python compare_models.py
+   python -m src.models.logistic_regression
+   python -m src.models.knn
+   python -m src.models.decision_tree
+   python -m src.models.svm
+   python -m src.models.random_forest --jobs 4
+   python -m src.training.compare_models
    ```
-3. **Open the test set once** for all five frozen pipelines. A lock file (`results/test_opened.json`) stops accidental reruns.
+3. **Open the test set once** for all five frozen pipelines. A lock file (`reports/results/test_opened.json`) stops accidental reruns.
    ```
-   python final_test.py
+   python -m src.training.final_test
    ```
 4. **Check and report**
    ```
-   python sanity_checks.py
-   python verify_project.py
-   python write_report.py
+   python -m src.evaluation.sanity_checks
+   python -m src.evaluation.verify_project
+   python -m src.evaluation.write_report
    ```
 5. **Build the evaluation folders** (confusion matrices, measures, learning curves). The learning curves take a few minutes the first time and are cached after that; `--redo` recomputes them.
    ```
-   python make_evaluations.py
-   python make_evaluations.py --v1
+   python -m src.evaluation.make_evaluations
+   python -m src.evaluation.make_evaluations --v1
    ```
 6. **Predict one sample** (21 rows of `Landmark,X,Y,Z`)
    ```
-   python predict.py data\example_landmarks.csv
-   python predict.py data\example_landmarks.csv --model logistic_regression
+   python -m src.prediction.predict data\examples\example_landmarks.csv
+   python -m src.prediction.predict data\examples\example_landmarks.csv --model logistic_regression
    ```
 
 Notebooks (read the saved results; they do not retrain):
 ```
 pip install -r requirements-notebooks.txt
-jupyter lab
+jupyter lab notebooks
 ```
 
 ## UnMuted (web app: Learn, Play, Talk)
 
 A browser app on top of the saved pipelines (default: the validation-selected SVM). It loads
-`results/<model>/pipeline.joblib` read-only and changes no ML result. The webcam and the
+`models/<model>/pipeline.joblib` read-only and changes no ML result. The webcam and the
 MediaPipe hand tracker run **in the browser**; only 21 hand points (63 numbers) per frame go
 to the server, at most 12 times per second. No video leaves the device.
 
@@ -128,18 +131,19 @@ to the server, at most 12 times per second. No video leaves the device.
 
 A sign counts when the model keeps the same top guess for 8 frames in a row (about 0.7 s) with a
 clear margin over the second guess. Holding a sign never repeats it: lower your hand to sign the
-same letter again. Message formats are in `arena/PROTOCOL.md`.
+same letter again. Message formats are in `src/api/PROTOCOL.md`.
 
 ### Install and run (Windows, cmd)
 
 ```bat
 .venv\Scripts\activate
 pip install -r requirements-arena.txt
-python run_arena.py
+python -m src.api
 ```
 
 Open `http://localhost:8000` on the same computer. The launcher also prints the LAN address.
-Options: `--port 8080`, `--model logistic_regression`, `--https`.
+Options: `--port 8080`, `--model logistic_regression`, `--https`. Defaults can also be set in a
+`.env` file (copy [.env.example](.env.example)). Short version of the steps with Cloudflare: [running.txt](running.txt).
 
 ### Letting other devices join (the camera needs HTTPS)
 
@@ -151,14 +155,14 @@ laptops need one of these:
 1. Install once: `winget install --id Cloudflare.cloudflared`
    (or download `cloudflared-windows-amd64.exe` from https://github.com/cloudflare/cloudflared/releases,
    rename it to `cloudflared.exe` and put it in this folder).
-2. Keep `python run_arena.py` running and, in a second cmd window:
+2. Keep `python -m src.api` running and, in a second cmd window:
    `cloudflared tunnel --url http://localhost:8000`
 3. It prints a link like `https://random-words.trycloudflare.com`. Everyone (including the
    projector) opens that link. Stop it with Ctrl+C; the link changes every time.
 
 **b) Self-signed HTTPS on the local network**
 
-`python run_arena.py --https` creates a certificate in `arena/certs/` (git-ignored) and serves
+`python -m src.api --https` creates a certificate in `src/api/certs/` (git-ignored) and serves
 `https://<LAN-IP>:8000`. Each device shows a "connection is not private" warning once: choose
 *Advanced* → *Proceed*. Some phones are stricter than laptops; use cloudflared if one refuses.
 
@@ -181,7 +185,7 @@ protection → Allow an app through firewall → tick *Private* for
 
 ### 3-minute demo script
 
-*Before the audience arrives:* start `python run_arena.py` (plus cloudflared if phones will join)
+*Before the audience arrives:* start `python -m src.api` (plus cloudflared if phones will join)
 and open Talk, Learn and Play once, so the hand tracker (about 17 MB, cached afterwards) is
 already downloaded.
 
@@ -213,28 +217,49 @@ already downloaded.
 
 ```bat
 python -m pytest -q
-python verify_project.py
+python -m src.evaluation.verify_project
 ```
 
 The tests cover the recognizer (fake score sequences and real test-partition frames), the game
 engine with a fake clock, the Talk builder, HTTPS certificates and full WebSocket sessions
 (multiplayer match, Talk and Learn) driven by real test-partition frames.
 
-## Folders
+## Project structure
 
-- `data/`: landmark arrays (`landmarks.npz`) and one example sample.
-- `prepared/`: v2 split, class counts and overlap audit.
-- `results/`: v2 tuned models, CV tables, test results, `REPORT.md`.
-- `evaluations/`, `evaluations_v1/`: evaluation measures, confusion matrices and learning curves for the final and v1 models (see [Evaluations](#evaluations)).
-- `prepared_v1/`, `results_v1/`: the earlier v1 split and results, kept for the before/after comparison (also tagged `v1-group-holdout` in git).
-- `notebooks/`: earlier exploration and the data-leakage investigation.
-- `arena/`: UnMuted web app (server, game engine, static pages, reference images); `run_arena.py` starts it.
-- `tests/`: pytest suite for UnMuted.
+```
+data/
+  raw/                  original MediaPipe keypoint CSVs (git-ignored; download separately)
+  interim/              landmarks.npz: every sample packed into arrays
+  processed/            v2 split, class counts, overlap audit
+  processed_v1/         earlier v1 split, kept for the before/after comparison
+  examples/             one sample in the dataset format, for predict
+notebooks/              00-05: one notebook per member, reading the saved results
+  exploration/          earlier exploration and the data-leakage investigation (v0)
+src/
+  common.py             project paths, config loading, split loading and checks
+  data/                 loading the CSVs, grouping near-duplicates, the group split and its audit
+  features/             HandNormalizer (wrist origin, palm-length scale, left hands mirrored)
+  models/               the five model definitions
+  training/             tuning on training groups, model selection, the one-time test
+  evaluation/           measures, confusion matrices, learning curves, checks, REPORT.md
+  prediction/           predict one sample, live webcam prediction, scoring your own recordings
+  api/                  UnMuted web app (server, game engine, static pages); python -m src.api
+models/                 trained pipelines (models/<model>/pipeline.joblib; v1 ones in models/v1/)
+tests/                  pytest suite for UnMuted
+configs/                preprocessing settings, CV settings, hyperparameter grids
+reports/
+  results/              v2 metrics, CV tables, predictions, REPORT.md
+  results_v1/           v1 results (also tagged v1-group-holdout in git)
+  evaluations/          final evaluation pack (see Evaluations above)
+  evaluations_v1/       v1 evaluation pack
+docs/                   project brief, slides, older HTML guide
+requirements*.txt, pyproject.toml, .env.example, running.txt
+```
 
 ## Limits
 
 - Signer and session IDs are not in the data, so independence between partitions is checked only for exact copies, timestamps and near-duplicates.
-- Linking near-duplicates joins whole videos, so some letters have most of their frames in one partition (`prepared/class_counts.csv`).
+- Linking near-duplicates joins whole videos, so some letters have most of their frames in one partition (`data/processed/class_counts.csv`).
 - No webcam capture; the project classifies single landmark frames, not motion or sentences.
 - The dataset's licence must be checked before public redistribution.
 

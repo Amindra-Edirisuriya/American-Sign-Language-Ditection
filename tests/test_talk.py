@@ -1,6 +1,6 @@
 import pytest
 
-from arena.talk import TalkBuilder, HISTORY, MAX_WORD
+from src.api.talk import TalkBuilder, HISTORY, MAX_WORD
 
 
 def spell(b, text):

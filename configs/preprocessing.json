@@ -1,0 +1,8 @@
+{
+  "gap_ms": 1000,
+  "near_dup": 0.022,
+  "outer_folds": 5,
+  "outer_seed": 42,
+  "inner_folds": 4,
+  "inner_seed": 43
+}

@@ -1,4 +1,4 @@
-"""Shared fixtures. Real frames come ONLY from the test partition of prepared/split.npz (read-only)."""
+"""Shared fixtures. Real frames come ONLY from the test partition of data/processed/split.npz (read-only)."""
 import sys
 from pathlib import Path
 
@@ -9,9 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from common import load_prepared  # noqa: E402
-from arena.model import ModelService  # noqa: E402
-from arena.recognizer import DEFAULT_MARGIN  # noqa: E402
+from src.common import load_prepared  # noqa: E402
+from src.api.model import ModelService  # noqa: E402
+from src.api.recognizer import DEFAULT_MARGIN  # noqa: E402
 
 
 @pytest.fixture(scope='session')

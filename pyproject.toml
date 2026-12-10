@@ -1,0 +1,33 @@
+[project]
+name = "asl-landmark-classification"
+version = "2.0.0"
+description = "Classifies 28 American Sign Language signs from 21 MediaPipe hand landmarks, plus the UnMuted web app (Learn, Play, Talk)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy==2.3.5",
+    "scipy==1.17.0",
+    "scikit-learn==1.8.0",
+    "joblib==1.5.3",
+    "threadpoolctl==3.6.0",
+]
+
+[project.optional-dependencies]
+# pip install -e ".[app]"   or   pip install -r requirements-arena.txt
+app = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "cryptography>=42.0"]
+notebooks = ["jupyterlab>=4,<5", "ipykernel>=6,<8", "pandas>=2.2", "matplotlib>=3.8"]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.setuptools.package-data]
+"src.api" = ["static/**/*", "PROTOCOL.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

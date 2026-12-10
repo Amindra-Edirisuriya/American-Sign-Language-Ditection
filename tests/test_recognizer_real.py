@@ -1,8 +1,8 @@
 """Recognizer fed by the real saved pipeline on TEST-partition frames."""
 import pytest
 
-from arena.recognizer import Recognizer
-from arena.model import ModelService
+from src.api.recognizer import Recognizer
+from src.api.model import ModelService
 
 
 @pytest.mark.parametrize('label', ['A', 'B', 'L', 'V', 'Y', 'Space', 'Confirm'])
